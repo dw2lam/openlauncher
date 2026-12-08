@@ -3,12 +3,14 @@ package com.openlauncher.app.ui.components
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import com.openlauncher.app.R
 
 @Composable
 fun ConfirmDialog(
     title: String,
     message: String,
-    confirmLabel: String = "Confirm",
+    confirmLabel: String = stringResource(R.string.common_confirm),
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -23,7 +25,7 @@ fun ConfirmDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = Color(0xFFAAAAAA))
+                Text(stringResource(R.string.common_cancel), color = Color(0xFFAAAAAA))
             }
         },
         // The dialog surface is always dark, so pin light content colors —

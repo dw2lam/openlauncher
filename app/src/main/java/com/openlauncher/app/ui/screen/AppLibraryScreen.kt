@@ -21,12 +21,14 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.platform.LocalTextInputService
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
+import com.openlauncher.app.R
 import com.openlauncher.app.model.AppInfo
 import com.openlauncher.app.ui.theme.LocalDayMode
 
@@ -41,7 +43,7 @@ fun AppLibraryScreen(
     isPickerMode: Boolean,
     pickerSlot: Int?,
     isCarPlayPickerMode: Boolean,
-    carPlayPickerLabel: String = "CHOOSE CARPLAY APP",
+    carPlayPickerLabel: String = stringResource(R.string.apps_picker_title_carplay),
     accent: Color,
     onAppClick: (AppInfo) -> Unit,
     onPickerSelect: (Int, AppInfo) -> Unit,
@@ -85,8 +87,8 @@ fun AppLibraryScreen(
             Text(
                 text          = when {
                     isCarPlayPickerMode -> carPlayPickerLabel
-                    anyPickerMode       -> "CHOOSE APP"
-                    else                -> "APPS"
+                    anyPickerMode       -> stringResource(R.string.apps_picker_title_generic)
+                    else                -> stringResource(R.string.apps_title)
                 },
                 style         = MaterialTheme.typography.titleLarge,
                 color         = if (anyPickerMode) accent else headerColor,
@@ -102,9 +104,9 @@ fun AppLibraryScreen(
                             label    = {
                                 Text(
                                     when (filter) {
-                                        AppFilter.USER   -> "Installed"
-                                        AppFilter.SYSTEM -> "System"
-                                        AppFilter.ALL    -> "All"
+                                        AppFilter.USER   -> stringResource(R.string.apps_filter_installed)
+                                        AppFilter.SYSTEM -> stringResource(R.string.apps_filter_system)
+                                        AppFilter.ALL    -> stringResource(R.string.apps_filter_all)
                                     },
                                     fontSize = 9.sp,
                                     letterSpacing = 0.5.sp
@@ -143,7 +145,7 @@ fun AppLibraryScreen(
                             .onFocusChanged { searchFocused = it.isFocused },
                         decorationBox = { inner ->
                             Box {
-                                if (query.isEmpty()) Text("Search…", color = placeholderC, fontSize = 13.sp)
+                                if (query.isEmpty()) Text(stringResource(R.string.apps_search_placeholder), color = placeholderC, fontSize = 13.sp)
                                 inner()
                             }
                         }
@@ -163,7 +165,7 @@ fun AppLibraryScreen(
 
         if (filtered.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("No apps found", color = emptyColor, letterSpacing = 1.sp, fontSize = 12.sp)
+                Text(stringResource(R.string.apps_empty), color = emptyColor, letterSpacing = 1.sp, fontSize = 12.sp)
             }
             return@Column
         }

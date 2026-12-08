@@ -1,5 +1,8 @@
 package com.openlauncher.app.model
 
+import androidx.annotation.StringRes
+import com.openlauncher.app.R
+
 data class WeatherState(
     val temperatureCelsius: Double,
     val weatherCode: Int,
@@ -11,23 +14,24 @@ data class WeatherState(
         if (metric) "${Math.round(temperatureCelsius)}°C"
         else "${Math.round(celsiusToFahrenheit(temperatureCelsius))}°F"
 
-    val conditionLabel: String get() = wmoCodeToLabel(weatherCode)
+    @get:StringRes val conditionLabelRes: Int get() = wmoCodeToLabelRes(weatherCode)
     val conditionIcon: String get() = wmoCodeToEmoji(weatherCode, isDay)
 }
 
 private fun celsiusToFahrenheit(c: Double) = c * 9.0 / 5.0 + 32.0
 
-private fun wmoCodeToLabel(code: Int): String = when (code) {
-    0 -> "Clear"
-    1, 2, 3 -> "Cloudy"
-    45, 48 -> "Foggy"
-    51, 53, 55 -> "Drizzle"
-    61, 63, 65 -> "Rain"
-    71, 73, 75 -> "Snow"
-    80, 81, 82 -> "Showers"
-    95 -> "Thunderstorm"
-    96, 99 -> "Hail"
-    else -> "Unknown"
+@StringRes
+private fun wmoCodeToLabelRes(code: Int): Int = when (code) {
+    0 -> R.string.weather_condition_clear
+    1, 2, 3 -> R.string.weather_condition_cloudy
+    45, 48 -> R.string.weather_condition_foggy
+    51, 53, 55 -> R.string.weather_condition_drizzle
+    61, 63, 65 -> R.string.weather_condition_rain
+    71, 73, 75 -> R.string.weather_condition_snow
+    80, 81, 82 -> R.string.weather_condition_showers
+    95 -> R.string.weather_condition_thunderstorm
+    96, 99 -> R.string.weather_condition_hail
+    else -> R.string.weather_condition_unknown
 }
 
 private fun wmoCodeToEmoji(code: Int, isDay: Boolean): String = when (code) {

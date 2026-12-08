@@ -30,6 +30,7 @@ import com.openlauncher.app.model.NavDestination
 import com.openlauncher.app.model.NowPlayingState
 import com.openlauncher.app.model.WeatherState
 import com.openlauncher.app.service.MediaListenerService
+import com.openlauncher.app.service.UNKNOWN_TITLE
 import com.openlauncher.app.util.LocationCompassManager
 import com.openlauncher.app.util.LocationData
 import kotlinx.coroutines.*
@@ -520,7 +521,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         if (!isRadioSessionPackage(pkg)) return null
 
         val text = listOf(np.title, np.artist)
-            .filter { it.isNotBlank() && it != "Unknown" }
+            .filter { it.isNotBlank() && it != UNKNOWN_TITLE }
             .joinToString("  ")
         val match   = sessionFreqPattern.find(text)
         val rawFreq = match?.groupValues?.get(2)?.replace(',', '.')?.takeIf { it.isNotEmpty() }

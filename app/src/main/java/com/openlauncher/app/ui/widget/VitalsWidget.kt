@@ -21,10 +21,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.openlauncher.app.R
 import kotlinx.coroutines.delay
 import java.io.File
 
@@ -195,7 +197,7 @@ fun VitalsWidget(
                 )
                 BarGauge(
                     value = temperature,
-                    label = "TEMP",
+                    label = stringResource(R.string.vitals_temp_label),
                     displayValue = "%.0f°".format(temperature),
                     activeColor = tempColor,
                     isDayMode = isDayMode,
@@ -228,7 +230,7 @@ fun VitalsWidget(
 
                 DialGauge(
                     value = temperature,
-                    label = "TEMP",
+                    label = stringResource(R.string.vitals_temp_label),
                     displayValue = "%.0f°".format(temperature),
                     activeColor = tempColor,
                     isDayMode = isDayMode,

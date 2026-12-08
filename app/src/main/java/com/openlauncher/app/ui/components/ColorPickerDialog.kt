@@ -15,8 +15,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.openlauncher.app.ui.theme.accentPresetLabels
+import com.openlauncher.app.R
+import com.openlauncher.app.ui.theme.accentPresetLabelRes
 import com.openlauncher.app.ui.theme.accentPresets
 
 @Composable
@@ -57,7 +59,7 @@ fun ColorPickerDialog(
         text  = {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 // Preset swatches
-                Text("Presets", style = MaterialTheme.typography.labelMedium, color = Color(0xFF888888))
+                Text(stringResource(R.string.color_picker_presets), style = MaterialTheme.typography.labelMedium, color = Color(0xFF888888))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     accentPresets.forEachIndexed { i, color ->
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -74,7 +76,7 @@ fun ColorPickerDialog(
                                     .clickable { syncFrom(color) }
                             )
                             Spacer(Modifier.height(2.dp))
-                            Text(accentPresetLabels[i], style = MaterialTheme.typography.labelSmall, color = Color(0xFF555555), fontSize = androidx.compose.ui.unit.TextUnit(8f, androidx.compose.ui.unit.TextUnitType.Sp))
+                            Text(stringResource(accentPresetLabelRes[i]), style = MaterialTheme.typography.labelSmall, color = Color(0xFF555555), fontSize = androidx.compose.ui.unit.TextUnit(8f, androidx.compose.ui.unit.TextUnitType.Sp))
                         }
                     }
                 }
@@ -82,10 +84,10 @@ fun ColorPickerDialog(
                 Divider(color = Color(0xFF2A2A2A))
 
                 // Custom HSV sliders
-                Text("Custom", style = MaterialTheme.typography.labelMedium, color = Color(0xFF888888))
+                Text(stringResource(R.string.color_picker_custom), style = MaterialTheme.typography.labelMedium, color = Color(0xFF888888))
 
                 // Hue slider
-                Text("Hue", style = MaterialTheme.typography.labelSmall, color = Color(0xFF666666))
+                Text(stringResource(R.string.color_picker_hue), style = MaterialTheme.typography.labelSmall, color = Color(0xFF666666))
                 Slider(
                     value = hue / 360f,
                     onValueChange = { hue = it * 360f; rebuildColor() },
@@ -106,7 +108,7 @@ fun ColorPickerDialog(
                 )
 
                 // Saturation slider
-                Text("Saturation", style = MaterialTheme.typography.labelSmall, color = Color(0xFF666666))
+                Text(stringResource(R.string.color_picker_saturation), style = MaterialTheme.typography.labelSmall, color = Color(0xFF666666))
                 Slider(
                     value = sat,
                     onValueChange = { sat = it; rebuildColor() },
@@ -126,7 +128,7 @@ fun ColorPickerDialog(
                 )
 
                 // Brightness slider
-                Text("Brightness", style = MaterialTheme.typography.labelSmall, color = Color(0xFF666666))
+                Text(stringResource(R.string.color_picker_brightness), style = MaterialTheme.typography.labelSmall, color = Color(0xFF666666))
                 Slider(
                     value = value,
                     onValueChange = { value = it; rebuildColor() },
@@ -165,11 +167,11 @@ fun ColorPickerDialog(
                     contentColor   = if (selectedColor.luminance() > 0.5f) Color.Black else Color.White
                 )
             ) {
-                Text("Apply")
+                Text(stringResource(R.string.common_apply))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel", color = Color(0xFFAAAAAA)) }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel), color = Color(0xFFAAAAAA)) }
         }
     )
 }

@@ -1,6 +1,7 @@
 package com.openlauncher.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import com.openlauncher.app.R
 
 val Black       = Color(0xFF000000)
 val White       = Color(0xFFFFFFFF)
@@ -18,4 +19,12 @@ val AccentAmber = Color(0xFFFFAB00)
 val AccentRed   = Color(0xFFFF1744)
 
 val accentPresets      = listOf(AccentBlack, AccentWhite, AccentBlue, AccentGreen, AccentAmber, AccentRed)
-val accentPresetLabels = listOf("Black", "White", "Blue", "Green", "Amber", "Red")
+// @StringRes ids, same order as accentPresets; resolved in ColorPickerDialog
+val accentPresetLabelRes = listOf(
+    R.string.color_preset_black,
+    R.string.color_preset_white,
+    R.string.color_preset_blue,
+    R.string.color_preset_green,
+    R.string.color_preset_amber,
+    R.string.color_preset_red
+)

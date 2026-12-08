@@ -1,6 +1,7 @@
 package com.openlauncher.app.ui.screen
 
 import android.content.res.Configuration
+import androidx.annotation.StringRes
 import androidx.compose.animation.*
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -27,14 +28,17 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.zIndex
 import kotlin.math.roundToInt
+import com.openlauncher.app.R
 import com.openlauncher.app.data.AppSettings
 import com.openlauncher.app.data.ClockStyle
+import com.openlauncher.app.data.DEFAULT_VEHICLE_NAME
 import com.openlauncher.app.data.computeWidgetMove
 import com.openlauncher.app.data.GRID_COLS
 import com.openlauncher.app.data.GRID_ROWS
@@ -50,22 +54,38 @@ private val WIDGET_RADIUS = RoundedCornerShape(0.dp)
 
 private data class WidgetTypeInfo(
     val id: String,
-    val label: String,
+    @get:StringRes val labelRes: Int,
     val icon: ImageVector,
     val description: String
 )
 
 private val ALL_WIDGET_TYPES = listOf(
-    WidgetTypeInfo("CLOCK",       "CLOCK",       Icons.Default.AccessTime,  "Time & date"),
-    WidgetTypeInfo("WEATHER",     "WEATHER",     Icons.Default.Cloud,       "Current conditions"),
-    WidgetTypeInfo("NOW_PLAYING", "NOW PLAYING", Icons.Default.MusicNote,   "Media controls"),
-    WidgetTypeInfo("TELEMETRY",   "COMPASS",     Icons.Default.Explore,     "Speed & heading"),
-    WidgetTypeInfo("ALTIMETER",   "ALTIMETER",   Icons.Default.FlightTakeoff, "Roll, pitch & altitude"),
-    WidgetTypeInfo("SPEEDOMETER", "SPEED",       Icons.Default.Speed,         "GPS speed"),
-    WidgetTypeInfo("VITALS",      "VITALS",      Icons.Default.Dns,           "Head Unit Health / Vitals"),
-    WidgetTypeInfo("TRIP_TRACKER", "TRIP TRACKER", Icons.Default.Map,          "Trip logs & stats"),
-    WidgetTypeInfo("SOUNDBOARD",  "SOUNDBOARD",  Icons.Default.Piano,         "Custom sound pads")
+    WidgetTypeInfo("CLOCK",       R.string.widget_clock_name,        Icons.Default.AccessTime,  "Time & date"),
+    WidgetTypeInfo("WEATHER",     R.string.widget_weather_name,      Icons.Default.Cloud,       "Current conditions"),
+    WidgetTypeInfo("NOW_PLAYING", R.string.widget_now_playing_name,  Icons.Default.MusicNote,   "Media controls"),
+    WidgetTypeInfo("TELEMETRY",   R.string.widget_telemetry_name,    Icons.Default.Explore,     "Speed & heading"),
+    WidgetTypeInfo("ALTIMETER",   R.string.widget_altimeter_name,    Icons.Default.FlightTakeoff, "Roll, pitch & altitude"),
+    WidgetTypeInfo("SPEEDOMETER", R.string.widget_speedometer_name,  Icons.Default.Speed,         "GPS speed"),
+    WidgetTypeInfo("VITALS",      R.string.widget_vitals_name,       Icons.Default.Dns,           "Head Unit Health / Vitals"),
+    WidgetTypeInfo("TRIP_TRACKER", R.string.widget_trip_tracker_name, Icons.Default.Map,          "Trip logs & stats"),
+    WidgetTypeInfo("SOUNDBOARD",  R.string.widget_soundboard_name,   Icons.Default.Piano,         "Custom sound pads")
 )
+
+// Resize dialog title by widget id. Values match the old `id.replace('_', ' ')`
+// output in English; unknown ids fall back to that expression at the call site.
+@StringRes
+private fun resizeTitleRes(id: String): Int? = when (id) {
+    "CLOCK"        -> R.string.widget_clock_name
+    "WEATHER"      -> R.string.widget_weather_name
+    "TELEMETRY"    -> R.string.home_resize_title_telemetry
+    "NOW_PLAYING"  -> R.string.widget_now_playing_name
+    "ALTIMETER"    -> R.string.widget_altimeter_name
+    "SPEEDOMETER"  -> R.string.home_resize_title_speedometer
+    "VITALS"       -> R.string.widget_vitals_name
+    "TRIP_TRACKER" -> R.string.widget_trip_tracker_name
+    "SOUNDBOARD"   -> R.string.widget_soundboard_name
+    else           -> null
+}
 
 private fun canAddWidget(settings: com.openlauncher.app.data.AppSettings): Boolean {
     val visibleIds = buildSet {
@@ -171,7 +191,9 @@ fun HomeScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text          = settings.vehicleName.uppercase(),
+                text          = if (settings.vehicleName == DEFAULT_VEHICLE_NAME)
+                                    stringResource(R.string.home_vehicle_name_default).uppercase()
+                                else settings.vehicleName.uppercase(),
                 style         = MaterialTheme.typography.titleLarge,
                 color         = headerTextColor,
                 letterSpacing = 3.sp,
@@ -179,11 +201,11 @@ fun HomeScreen(
             )
             Spacer(Modifier.weight(1f))
             AnimatedVisibility(visible = isWifi, enter = fadeIn(), exit = fadeOut()) {
-                Icon(Icons.Default.Wifi, "WiFi", tint = statusIconColor, modifier = Modifier.size(16.dp))
+                Icon(Icons.Default.Wifi, stringResource(R.string.home_status_wifi_cd), tint = statusIconColor, modifier = Modifier.size(16.dp))
             }
             if (isWifi) Spacer(Modifier.width(6.dp))
             AnimatedVisibility(visible = isData, enter = fadeIn(), exit = fadeOut()) {
-                Icon(Icons.Default.SignalCellularAlt, "Data", tint = statusIconColor, modifier = Modifier.size(16.dp))
+                Icon(Icons.Default.SignalCellularAlt, stringResource(R.string.home_status_mobile_data_cd), tint = statusIconColor, modifier = Modifier.size(16.dp))
             }
             if (isLandscape) {
                 Spacer(Modifier.width(8.dp))
@@ -194,7 +216,7 @@ fun HomeScreen(
                     ) {
                         Icon(
                             imageVector        = Icons.Default.Dashboard,
-                            contentDescription = "Widget library",
+                            contentDescription = stringResource(R.string.home_widget_library_cd),
                             tint               = controlIconColor,
                             modifier           = Modifier.size(15.dp)
                         )
@@ -207,7 +229,7 @@ fun HomeScreen(
                 ) {
                     Icon(
                         imageVector        = Icons.Default.Edit,
-                        contentDescription = "Edit widgets",
+                        contentDescription = stringResource(R.string.home_edit_widgets_cd),
                         tint               = if (editMode) accent else controlIconColor,
                         modifier           = Modifier.size(15.dp)
                     )
@@ -310,14 +332,15 @@ fun HomeScreen(
                 val height = cellH * w.spanY + gap * (w.spanY - 1)
 
                 val label = when (w.id) {
-                    "CLOCK"       -> clockTimeLabel(Calendar.getInstance())
-                    "WEATHER"     -> "WEATHER"
-                    "NOW_PLAYING" -> "NOW PLAYING"
-                    "TELEMETRY"   -> "COMPASS"
-                    "ALTIMETER"   -> "ALTIMETER"
-                    "SPEEDOMETER" -> "SPEED"
-                    "TRIP_TRACKER" -> "TRIP"
-                    "SOUNDBOARD"  -> "SOUND"
+                    "CLOCK"       -> stringResource(clockTimeLabelRes(Calendar.getInstance()))
+                    "WEATHER"     -> stringResource(R.string.widget_weather_name)
+                    "NOW_PLAYING" -> stringResource(R.string.widget_now_playing_name)
+                    "TELEMETRY"   -> stringResource(R.string.widget_telemetry_name)
+                    "ALTIMETER"   -> stringResource(R.string.widget_altimeter_name)
+                    "SPEEDOMETER" -> stringResource(R.string.widget_speedometer_name)
+                    "TRIP_TRACKER" -> stringResource(R.string.widget_trip_tracker_tile)
+                    "SOUNDBOARD"  -> stringResource(R.string.widget_soundboard_tile)
+                    "VITALS"      -> stringResource(R.string.widget_vitals_name)
                     else          -> w.id
                 }
 
@@ -590,11 +613,11 @@ private fun WidgetContextMenu(
                 .width(200.dp)
         ) {
             val inactiveMenuTint = if (isDayMode) Color(0xFF777777) else Color(0xFF555555)
-            ContextRow("RESIZE", Icons.Default.OpenWith, accent, onResize, isDayMode = isDayMode)
+            ContextRow(stringResource(R.string.home_menu_resize), Icons.Default.OpenWith, accent, onResize, isDayMode = isDayMode)
             if (widgetId == "CLOCK") {
                 HorizontalDivider(color = menuDivider)
                 ContextRow(
-                    label   = "DIGITAL",
+                    label   = stringResource(R.string.home_menu_clock_digital),
                     icon    = Icons.Default.Schedule,
                     tint    = if (clockStyle == ClockStyle.DIGITAL) accent else inactiveMenuTint,
                     onClick = { onSetClockStyle(ClockStyle.DIGITAL); onDismiss() },
@@ -602,7 +625,7 @@ private fun WidgetContextMenu(
                 )
                 HorizontalDivider(color = menuDivider)
                 ContextRow(
-                    label   = "ANALOG",
+                    label   = stringResource(R.string.home_menu_clock_analog),
                     icon    = Icons.Default.Watch,
                     tint    = if (clockStyle == ClockStyle.ANALOG) accent else inactiveMenuTint,
                     onClick = { onSetClockStyle(ClockStyle.ANALOG); onDismiss() },
@@ -612,7 +635,7 @@ private fun WidgetContextMenu(
             if (widgetId == "VITALS") {
                 HorizontalDivider(color = menuDivider)
                 ContextRow(
-                    label   = "DIAL GAUGES",
+                    label   = stringResource(R.string.home_menu_vitals_dials),
                     icon    = Icons.Default.Adjust,
                     tint    = if (!vitalsAsBars) accent else inactiveMenuTint,
                     onClick = { onSetVitalsAsBars(false); onDismiss() },
@@ -620,7 +643,7 @@ private fun WidgetContextMenu(
                 )
                 HorizontalDivider(color = menuDivider)
                 ContextRow(
-                    label   = "BARS VIEW",
+                    label   = stringResource(R.string.home_menu_vitals_bars),
                     icon    = Icons.Default.FormatAlignLeft,
                     tint    = if (vitalsAsBars) accent else inactiveMenuTint,
                     onClick = { onSetVitalsAsBars(true); onDismiss() },
@@ -630,7 +653,7 @@ private fun WidgetContextMenu(
             if (widgetId == "SPEEDOMETER") {
                 HorizontalDivider(color = menuDivider)
                 ContextRow(
-                    label   = "DIAL TRACK",
+                    label   = stringResource(R.string.home_menu_speed_dial),
                     icon    = Icons.Default.Speed,
                     tint    = if (!speedometerDigitalOnly) accent else inactiveMenuTint,
                     onClick = { onSetSpeedometerDigitalOnly(false); onDismiss() },
@@ -638,7 +661,7 @@ private fun WidgetContextMenu(
                 )
                 HorizontalDivider(color = menuDivider)
                 ContextRow(
-                    label   = "DIGITAL ONLY",
+                    label   = stringResource(R.string.home_menu_speed_digital),
                     icon    = Icons.Default.Dialpad,
                     tint    = if (speedometerDigitalOnly) accent else inactiveMenuTint,
                     onClick = { onSetSpeedometerDigitalOnly(true); onDismiss() },
@@ -647,16 +670,16 @@ private fun WidgetContextMenu(
             }
             if (widgetId == "NOW_PLAYING") {
                 HorizontalDivider(color = menuDivider)
-                ContextRow("ASSIGN CARPLAY APP",      Icons.Default.PhoneAndroid,  accent, onAssignCarPlay, isDayMode = isDayMode)
+                ContextRow(stringResource(R.string.home_menu_assign_carplay), Icons.Default.PhoneAndroid,  accent, onAssignCarPlay, isDayMode = isDayMode)
                 if (carPlayPackage.isNotEmpty()) {
                     HorizontalDivider(color = menuDivider)
-                    ContextRow("CLEAR CARPLAY APP", Icons.Default.PhoneAndroid, Color(0xFF884444), onClearCarPlay, isDayMode = isDayMode)
+                    ContextRow(stringResource(R.string.home_menu_clear_carplay), Icons.Default.PhoneAndroid, Color(0xFF884444), onClearCarPlay, isDayMode = isDayMode)
                 }
                 HorizontalDivider(color = menuDivider)
-                ContextRow("ASSIGN ANDROID AUTO APP", Icons.Default.DirectionsCar, accent, onAssignAndroidAuto, isDayMode = isDayMode)
+                ContextRow(stringResource(R.string.home_menu_assign_android_auto), Icons.Default.DirectionsCar, accent, onAssignAndroidAuto, isDayMode = isDayMode)
                 if (androidAutoPackage.isNotEmpty()) {
                     HorizontalDivider(color = menuDivider)
-                    ContextRow("CLEAR ANDROID AUTO APP", Icons.Default.DirectionsCar, Color(0xFF884444), onClearAndroidAuto, isDayMode = isDayMode)
+                    ContextRow(stringResource(R.string.home_menu_clear_android_auto), Icons.Default.DirectionsCar, Color(0xFF884444), onClearAndroidAuto, isDayMode = isDayMode)
                 }
             }
 
@@ -717,7 +740,8 @@ private fun WidgetResizeDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text          = config.id.replace('_', ' '),
+                text          = resizeTitleRes(config.id)?.let { stringResource(it) }
+                                    ?: config.id.replace('_', ' '),
                 color         = dialogText,
                 fontSize      = 11.sp,
                 letterSpacing = 2.sp
@@ -725,18 +749,18 @@ private fun WidgetResizeDialog(
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                SpanRow(label = "WIDTH",  value = spanX, min = 1, max = maxSpanX, accent = accent, isDayMode = isDayMode) { spanX = it }
-                SpanRow(label = "HEIGHT", value = spanY, min = 1, max = maxSpanY, accent = accent, isDayMode = isDayMode) { spanY = it }
+                SpanRow(label = stringResource(R.string.home_resize_width),  value = spanX, min = 1, max = maxSpanX, accent = accent, isDayMode = isDayMode) { spanX = it }
+                SpanRow(label = stringResource(R.string.home_resize_height), value = spanY, min = 1, max = maxSpanY, accent = accent, isDayMode = isDayMode) { spanY = it }
             }
         },
         confirmButton = {
             TextButton(onClick = { onConfirm(spanX, spanY) }) {
-                Text("APPLY", color = accent, fontSize = 11.sp, letterSpacing = 1.sp)
+                Text(stringResource(R.string.common_apply).uppercase(), color = accent, fontSize = 11.sp, letterSpacing = 1.sp)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("CANCEL", color = cancelColor, fontSize = 11.sp, letterSpacing = 1.sp)
+                Text(stringResource(R.string.common_cancel).uppercase(), color = cancelColor, fontSize = 11.sp, letterSpacing = 1.sp)
             }
         },
         containerColor    = dialogBg,
@@ -768,7 +792,7 @@ private fun SpanRow(
             color         = dimColor,
             fontSize      = 10.sp,
             letterSpacing = 1.sp,
-            modifier      = Modifier.width(52.dp)
+            modifier      = Modifier.widthIn(min = 52.dp)
         )
         IconButton(
             onClick  = { if (value > min) onChange(value - 1) },
@@ -856,7 +880,7 @@ private fun WidgetLibraryDialog(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text          = "WIDGET LIBRARY",
+                    text          = stringResource(R.string.home_library_title),
                     color         = titleColor,
                     fontSize      = 9.sp,
                     letterSpacing = 2.sp
@@ -889,7 +913,7 @@ private fun WidgetLibraryDialog(
             if (!canAdd) {
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    text          = "ALL ${GRID_COLS * GRID_ROWS} CELLS OCCUPIED — REMOVE A WIDGET TO ADD MORE",
+                    text          = stringResource(R.string.home_library_full, GRID_COLS * GRID_ROWS),
                     color         = if (isDayMode) Color(0xFFE03131) else Color(0xFF3A3A3A),
                     fontSize      = 8.sp,
                     letterSpacing = 1.sp,
@@ -931,7 +955,7 @@ private fun WidgetLibraryCard(
         Icon(info.icon, null, tint = iconTint, modifier = Modifier.size(18.dp))
         Spacer(Modifier.height(5.dp))
         Text(
-            text          = info.label,
+            text          = stringResource(info.labelRes),
             color         = labelColor,
             fontSize      = 7.sp,
             letterSpacing = 1.sp,
@@ -942,9 +966,9 @@ private fun WidgetLibraryCard(
         Spacer(Modifier.height(3.dp))
         Text(
             text          = when {
-                isActive -> "ACTIVE"
-                !canAdd  -> "FULL"
-                else     -> "ADD"
+                isActive -> stringResource(R.string.home_library_state_active)
+                !canAdd  -> stringResource(R.string.home_library_state_full)
+                else     -> stringResource(R.string.home_library_state_add)
             },
             color         = when {
                 isActive -> accent.copy(alpha = 0.75f)

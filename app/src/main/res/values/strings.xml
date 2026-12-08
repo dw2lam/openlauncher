@@ -1,6 +1,322 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Open Launcher</string>
+    <string name="app_name" translatable="false">Open Launcher</string>
     <string name="settings_label">Open Launcher Settings</string>
     <string name="media_label">Open Launcher Media</string>
+
+    <!-- data/AppSettings.kt (non-Composable) -->
+    <string name="home_vehicle_name_default">MY CAR</string>
+    <string name="shortcut_default_radio">Radio</string>
+    <string name="shortcut_default_camera">Camera</string>
+    <string name="shortcut_default_music">Music</string>
+    <string name="shortcut_default_phone">Phone</string>
+
+    <!-- model/WeatherState.kt (non-Composable) -->
+    <string name="weather_condition_clear">Clear</string>
+    <string name="weather_condition_cloudy">Cloudy</string>
+    <string name="weather_condition_foggy">Foggy</string>
+    <string name="weather_condition_drizzle">Drizzle</string>
+    <string name="weather_condition_rain">Rain</string>
+    <string name="weather_condition_snow">Snow</string>
+    <string name="weather_condition_showers">Showers</string>
+    <string name="weather_condition_thunderstorm">Thunderstorm</string>
+    <string name="weather_condition_hail">Hail</string>
+    <string name="weather_condition_unknown">Unknown</string>
+
+    <!-- service/MediaListenerService.kt (Service) -->
+    <string name="common_unknown">Unknown</string>
+
+    <!-- MainActivity.kt -->
+    <string name="apps_picker_title_android_auto">CHOOSE ANDROID AUTO APP</string>
+    <string name="apps_picker_title_pip">CHOOSE PIP APP</string>
+    <string name="apps_picker_title_radio">CHOOSE RADIO APP</string>
+    <string name="apps_picker_title_carplay">CHOOSE CARPLAY APP</string>
+
+    <!-- ui/theme/Color.kt (non-Composable) -->
+    <string name="color_preset_black">Black</string>
+    <string name="color_preset_white">White</string>
+    <string name="color_preset_blue">Blue</string>
+    <string name="color_preset_green">Green</string>
+    <string name="color_preset_amber">Amber</string>
+    <string name="color_preset_red">Red</string>
+
+    <!-- ui/components/ColorPickerDialog.kt -->
+    <string name="color_picker_presets">Presets</string>
+    <string name="color_picker_custom">Custom</string>
+    <string name="color_picker_hue">Hue</string>
+    <string name="color_picker_saturation">Saturation</string>
+    <string name="color_picker_brightness">Brightness</string>
+    <string name="common_apply">Apply</string>
+    <string name="common_cancel">Cancel</string>
+
+    <!-- ui/components/ConfirmDialog.kt -->
+    <string name="common_confirm">Confirm</string>
+
+    <!-- ui/components/Sidebar.kt -->
+    <string name="nav_apps_cd">Apps</string>
+    <string name="nav_settings_cd">Settings</string>
+    <string name="nav_home_cd">Home</string>
+    <string name="sidebar_add_shortcut_cd">Add shortcut</string>
+    <string name="sidebar_action_change_app">CHANGE APP</string>
+    <string name="sidebar_action_customize_icon">CUSTOMIZE ICON</string>
+    <string name="sidebar_action_remove">REMOVE</string>
+    <string name="sidebar_icon_picker_title">CHOOSE ICON</string>
+    <string name="sidebar_icon_picker_native">NATIVE APP ICON</string>
+
+    <!-- ui/screen/AppLibraryScreen.kt -->
+    <string name="apps_picker_title_generic">CHOOSE APP</string>
+    <string name="apps_title">APPS</string>
+    <string name="apps_filter_installed">Installed</string>
+    <string name="apps_filter_system">System</string>
+    <string name="apps_filter_all">All</string>
+    <string name="apps_search_placeholder">Search…</string>
+    <string name="apps_empty">No apps found</string>
+
+    <!-- ui/screen/HomeScreen.kt -->
+    <string name="widget_clock_name">CLOCK</string>
+    <string name="widget_weather_name">WEATHER</string>
+    <string name="widget_now_playing_name">NOW PLAYING</string>
+    <string name="widget_telemetry_name">COMPASS</string>
+    <string name="widget_altimeter_name">ALTIMETER</string>
+    <string name="widget_speedometer_name">SPEED</string>
+    <string name="widget_vitals_name">VITALS</string>
+    <string name="widget_trip_tracker_name">TRIP TRACKER</string>
+    <string name="widget_soundboard_name">SOUNDBOARD</string>
+    <string name="home_status_wifi_cd">WiFi</string>
+    <string name="home_status_mobile_data_cd">Data</string>
+    <string name="home_widget_library_cd">Widget library</string>
+    <string name="home_edit_widgets_cd">Edit widgets</string>
+    <string name="widget_trip_tracker_tile">TRIP</string>
+    <string name="widget_soundboard_tile">SOUND</string>
+    <string name="home_menu_resize">RESIZE</string>
+    <string name="home_menu_clock_digital">DIGITAL</string>
+    <string name="home_menu_clock_analog">ANALOG</string>
+    <string name="home_menu_vitals_dials">DIAL GAUGES</string>
+    <string name="home_menu_vitals_bars">BARS VIEW</string>
+    <string name="home_menu_speed_dial">DIAL TRACK</string>
+    <string name="home_menu_speed_digital">DIGITAL ONLY</string>
+    <string name="home_menu_assign_carplay">ASSIGN CARPLAY APP</string>
+    <string name="home_menu_clear_carplay">CLEAR CARPLAY APP</string>
+    <string name="home_menu_assign_android_auto">ASSIGN ANDROID AUTO APP</string>
+    <string name="home_menu_clear_android_auto">CLEAR ANDROID AUTO APP</string>
+    <string name="home_resize_title_telemetry">TELEMETRY</string>
+    <string name="home_resize_title_speedometer">SPEEDOMETER</string>
+    <string name="home_resize_width">WIDTH</string>
+    <string name="home_resize_height">HEIGHT</string>
+    <string name="home_library_title">WIDGET LIBRARY</string>
+    <string name="home_library_full">ALL %1$d CELLS OCCUPIED — REMOVE A WIDGET TO ADD MORE</string>
+    <string name="home_library_state_active">ACTIVE</string>
+    <string name="home_library_state_full">FULL</string>
+    <string name="home_library_state_add">ADD</string>
+
+    <!-- ui/screen/OnboardingScreen.kt -->
+    <string name="onboarding_tagline">Designed for the dashboard</string>
+    <string name="onboarding_step_intro">Introduction</string>
+    <string name="onboarding_step_location">Location Services</string>
+    <string name="onboarding_step_media">Media Integration</string>
+    <string name="onboarding_step_ready">Ready to Go</string>
+    <string name="onboarding_back">BACK</string>
+    <string name="onboarding_get_started">GET STARTED</string>
+    <string name="onboarding_continue">CONTINUE</string>
+    <string name="onboarding_skip">SKIP FOR NOW</string>
+    <string name="onboarding_finish">FINISH SETUP</string>
+    <string name="onboarding_intro_title">WELCOME TO OPEN LAUNCHER</string>
+    <string name="onboarding_intro_body">A clean, modern landscape dashboard designed to be the ultimate companion for your car\'s screen.</string>
+    <string name="onboarding_intro_offline_title" formatted="false">100% Offline-Based</string>
+    <string name="onboarding_intro_offline_body">No reliance on a mobile signal or network connection to function. Speedometer, compass telemetry, and altimeter operate entirely offline.</string>
+    <string name="onboarding_intro_custom_title">Highly Customizable Dashboard</string>
+    <string name="onboarding_intro_custom_body">Tailor color accents, background gradients, typography fonts, system units, and drag-and-drop to rearrange your tiles.</string>
+    <string name="onboarding_intro_media_title">Soundboard &amp; Media Shortcuts</string>
+    <string name="onboarding_intro_media_body">Trigger custom soundboard sound effects, manage CarPlay &amp; Android Auto shortcuts, and control active media players.</string>
+    <string name="onboarding_location_title">TELEMETRY &amp; WEATHER</string>
+    <string name="onboarding_location_body">To compute your real-time speed, compass bearing, altitude telemetry, and update local weather conditions, Open Launcher requires high-precision GPS services.</string>
+    <string name="onboarding_location_granted_title">Permission Granted</string>
+    <string name="onboarding_location_required_title">Permission Required</string>
+    <string name="onboarding_location_granted_body">GPS telemetry is active and ready.</string>
+    <string name="onboarding_location_required_body">Telemetry is currently disabled.</string>
+    <string name="onboarding_location_grant">GRANT ACCESS</string>
+    <string name="onboarding_media_title">MEDIA INTEGRATION</string>
+    <string name="onboarding_media_body">To capture live album art, track info, progress bars, and provide playback control from your dashboard cards, Open Launcher listens to active media notifications.</string>
+    <string name="onboarding_media_granted_title">Notification Access Granted</string>
+    <string name="onboarding_media_required_title">Notification Access Required</string>
+    <string name="onboarding_media_granted_body">Music player widget is connected.</string>
+    <string name="onboarding_media_required_body">Now Playing dashboard will remain inactive.</string>
+    <string name="onboarding_media_grant">ENABLE MEDIA LISTENER</string>
+    <string name="onboarding_ready_title">READY FOR THE ROAD!</string>
+    <string name="onboarding_ready_body">You are all set up and ready to go. You can set Open Launcher as your default home app so it launches automatically whenever you start your vehicle.</string>
+    <string name="onboarding_ready_set_default">SET AS DEFAULT</string>
+
+    <!-- ui/screen/SettingsScreen.kt -->
+    <string name="settings_title">SETTINGS</string>
+    <string name="settings_section_permissions">Permissions</string>
+    <string name="settings_perm_launcher_title">Set as Default Launcher</string>
+    <string name="settings_perm_launcher_summary_on">Active — Open Launcher is the home app</string>
+    <string name="settings_perm_launcher_summary_off">Required so the head unit boots into Open Launcher</string>
+    <string name="settings_perm_notification_title">Notification Access</string>
+    <string name="settings_perm_notification_summary_on">Granted — media controls active</string>
+    <string name="settings_perm_notification_summary_off">Required for Now Playing widget</string>
+    <string name="settings_perm_overlay_title">Draw Over Other Apps</string>
+    <string name="settings_perm_overlay_summary_on">Granted — PIP overlay enabled</string>
+    <string name="settings_perm_overlay_summary_off">Required for PIP floating window</string>
+    <string name="settings_perm_location_title">Location Access</string>
+    <string name="settings_perm_location_summary_on">Granted — GPS, compass &amp; weather active</string>
+    <string name="settings_perm_location_summary_off">Required for compass, speed &amp; weather</string>
+    <string name="settings_section_vehicle">Vehicle</string>
+    <string name="settings_vehicle_name_title">Vehicle Name</string>
+    <string name="common_save">Save</string>
+    <string name="settings_sidebar_position_title">Sidebar Position</string>
+    <string name="settings_sidebar_position_summary_left">Left side</string>
+    <string name="settings_sidebar_position_summary_right">Right side</string>
+    <string name="settings_sidebar_position_summary_bottom">Bottom</string>
+    <string name="settings_sidebar_position_option_left">Left</string>
+    <string name="settings_sidebar_position_option_right">Right</string>
+    <string name="settings_sidebar_position_option_bottom">Bottom</string>
+    <string name="settings_shortcuts_side_title">Shortcuts Side</string>
+    <string name="settings_shortcuts_side_summary_right">Right — nav buttons on left</string>
+    <string name="settings_shortcuts_side_summary_left">Left — nav buttons on right</string>
+    <string name="settings_units_title">Unit System</string>
+    <string name="settings_units_summary_metric">Metric (°C, km)</string>
+    <string name="settings_units_summary_imperial">Imperial (°F, mi)</string>
+    <string name="settings_units_option_metric">Metric</string>
+    <string name="settings_units_option_imperial">Imperial</string>
+    <string name="settings_section_sidebar">Sidebar</string>
+    <string name="settings_slot_title">Slot %1$d</string>
+    <string name="settings_slot_empty">Empty</string>
+    <string name="settings_slot_add_title">Add Slot</string>
+    <string name="settings_slot_add_summary">Append an empty shortcut to the sidebar</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_display_mode_title">Display Mode</string>
+    <string name="settings_display_mode_summary_dark">Always dark</string>
+    <string name="settings_display_mode_summary_light">Always light</string>
+    <string name="settings_display_mode_summary_auto">Sunrise / sunset</string>
+    <string name="settings_display_mode_summary_system">Follows system theme</string>
+    <string name="settings_display_mode_option_dark">Dark</string>
+    <string name="settings_display_mode_option_light">Light</string>
+    <string name="settings_display_mode_option_auto">Sunset</string>
+    <string name="settings_display_mode_option_system">System</string>
+    <string name="settings_accent_color_title">Accent Color</string>
+    <string name="settings_accent_color_summary">UI highlight color</string>
+    <string name="settings_background_title">Background</string>
+    <string name="settings_background_summary_gradient">Gradient</string>
+    <string name="settings_background_summary_solid">Solid color</string>
+    <string name="settings_background_reset">DEFAULT</string>
+    <string name="settings_font_color_title">Font Color</string>
+    <string name="settings_font_color_summary">Custom text color in dark mode</string>
+    <string name="settings_gradient_title">Use Gradient</string>
+    <string name="settings_gradient_summary">Blend two colors as background</string>
+    <string name="settings_gradient_direction_title">Gradient Direction</string>
+    <string name="settings_gradient_direction_summary_vertical">Top to Bottom</string>
+    <string name="settings_gradient_direction_summary_horizontal">Left to Right</string>
+    <string name="settings_gradient_direction_summary_diagonal">Diagonal (Linear)</string>
+    <string name="settings_gradient_direction_summary_radial">Radial (Circular)</string>
+    <string name="settings_gradient_direction_option_vertical">Vertical</string>
+    <string name="settings_gradient_direction_option_horizontal">Horizontal</string>
+    <string name="settings_gradient_direction_option_diagonal">Diagonal</string>
+    <string name="settings_gradient_direction_option_radial">Radial</string>
+    <string name="settings_wallpaper_title">Set Wallpaper</string>
+    <string name="settings_wallpaper_summary_on">Custom wallpaper active</string>
+    <string name="settings_wallpaper_summary_off">Choose image from gallery</string>
+    <string name="settings_wallpaper_dim_title">Wallpaper Dim</string>
+    <string name="settings_wallpaper_remove">REMOVE WALLPAPER</string>
+    <string name="settings_section_typography">Typography</string>
+    <string name="settings_font_title">Font</string>
+    <string name="settings_font_bold_title">Bold Font</string>
+    <string name="settings_font_bold_summary">Heavier weight across all text</string>
+    <string name="settings_text_scale_title">Text Scale</string>
+    <string name="settings_ui_scale_title">UI Scale</string>
+    <string name="settings_ui_scale_summary">"%1$d%%  — scales all elements"</string>
+    <string name="settings_section_gps">GPS &amp; Calibration</string>
+    <string name="settings_agps_reset_title">Reset A-GPS Assistance Data</string>
+    <string name="settings_agps_reset_summary">Forces cold start to download fresh satellite orbits entirely offline</string>
+    <string name="settings_agps_status_clearing">Clearing A-GPS cache...</string>
+    <string name="settings_agps_status_success">Cold start forced — go outdoors for a fresh satellite lock (2–3 min)</string>
+    <string name="settings_agps_status_unsupported">Not supported by this device\'s GPS driver — no data was cleared</string>
+    <string name="settings_compass_sweep_title">Magnetometer Sweep (Parking Lot)</string>
+    <string name="settings_compass_sweep_summary_active">Sweep active: Drive slowly in two 360° circles... (%1$ds remaining)</string>
+    <string name="settings_compass_sweep_summary">Guided sweep — Android self-calibrates the compass while you circle</string>
+    <string name="settings_compass_sweep_status_done">Sweep complete — check the compass widget; if heading is still off, use the manual offset below</string>
+    <string name="settings_compass_offset_title">Compass Heading Offset</string>
+    <string name="settings_compass_offset_summary">"Manual Alignment: %1$s°  — aligns compass with vehicle front"</string>
+    <string name="settings_section_updates">Updates</string>
+    <string name="settings_updates_title">Check for Updates</string>
+    <string name="settings_updates_summary">View releases on GitHub</string>
+    <string name="settings_section_maintenance">Maintenance</string>
+    <string name="settings_reset_button">Reset to Defaults</string>
+    <string name="settings_footer">"v%1$s  ·  Made by David Lam  ·  2026"</string>
+    <string name="settings_reset_dialog_title">Reset Settings</string>
+    <string name="settings_reset_dialog_message">Are you sure you want to reset all settings to default? This cannot be undone.</string>
+    <string name="common_reset">Reset</string>
+    <string name="settings_background_color_dialog_title">Background Color</string>
+    <string name="settings_gradient_end_color_dialog_title">Gradient End Color</string>
+    <string name="settings_font_option_system">System</string>
+
+    <!-- ui/widget/NowPlayingWidget.kt -->
+    <string name="media_source_selector_cd">Source Selector</string>
+    <string name="media_source_any_player">Any Player</string>
+    <string name="media_source_radio">FM/AM Radio</string>
+    <string name="radio_no_source_title">NO RADIO SOURCE</string>
+    <string name="radio_no_source_body">Start your head unit\'s radio app — or assign it below so Open Launcher can mirror and control it</string>
+    <string name="radio_assign_app">ASSIGN RADIO APP</string>
+    <string name="radio_power_cd">PWR</string>
+    <string name="radio_status_off">RADIO OFF</string>
+    <string name="radio_status_live">LIVE</string>
+    <string name="radio_seek_down">◄ SEEK</string>
+    <string name="radio_open">OPEN</string>
+    <string name="radio_seek_up">SEEK ►</string>
+    <string name="media_idle">NO MEDIA PLAYING</string>
+    <string name="media_previous_cd">Prev</string>
+    <string name="media_pause_cd">Pause</string>
+    <string name="media_play_cd">Play</string>
+    <string name="media_next_cd">Next</string>
+
+    <!-- ui/widget/TripTrackerWidget.kt -->
+    <string name="trip_distance_label">DISTANCE // DIST</string>
+    <string name="trip_status_running">[RUNNING]</string>
+    <string name="trip_status_stopped">[STOPPED]</string>
+    <string name="trip_drive_time_label">DRIVE [TIME]</string>
+    <string name="trip_idle_time_label">IDLE [TIME]</string>
+    <string name="trip_avg_speed_label">AVG SPEED // SPD</string>
+    <string name="trip_sys_status_label">SYS STAT</string>
+    <string name="trip_accel_title_metric">ACCEL TEST // 0-100</string>
+    <string name="trip_accel_title_imperial">ACCEL TEST // 0-60</string>
+    <string name="trip_accel_seconds_unit">SEC</string>
+    <string name="trip_accel_status_ready">[READY]</string>
+    <string name="trip_accel_status_complete">[COMPLETE]</string>
+    <string name="trip_accel_target_label">SPEED // TARGET %1$d</string>
+    <string name="trip_accel_hint">TAP SPEED TO TEST</string>
+    <string name="trip_accel_best_label">BEST RECORD</string>
+
+    <!-- ui/widget/SoundboardWidget.kt -->
+    <string name="soundboard_dialog_title">ASSIGN PAD SOUND</string>
+    <string name="soundboard_pad_label">PAD LABEL</string>
+    <string name="soundboard_preloaded">PRELOADED AUDIO</string>
+    <string name="soundboard_custom_file">CUSTOM AUDIO FILE</string>
+    <string name="soundboard_file_assigned">CUSTOM FILE ASSIGNED</string>
+    <string name="soundboard_pick_file">PICK AUDIO FILE</string>
+    <string name="soundboard_clear">CLEAR SOUND</string>
+    <string name="soundboard_save">SAVE SOUND</string>
+
+    <!-- ui/widget/ClockWidget.kt -->
+    <!-- BCP 47 tag used to format the clock date; set it to the folder's language in each translation. -->
+    <string name="date_locale">en-US</string>
+    <string name="clock_period_morning">MORNING</string>
+    <string name="clock_period_afternoon">AFTERNOON</string>
+    <string name="clock_period_evening">EVENING</string>
+    <string name="clock_period_night">NIGHT</string>
+
+    <!-- ui/widget/VitalsWidget.kt -->
+    <string name="vitals_temp_label">TEMP</string>
+
+    <!-- ui/widget/TelemetryWidget.kt -->
+    <string name="compass_north">N</string>
+    <string name="compass_south">S</string>
+    <string name="compass_east">E</string>
+    <string name="compass_west">W</string>
+    <string name="compass_latitude">LATITUDE</string>
+    <string name="compass_longitude">LONGITUDE</string>
+
+    <!-- ui/widget/AltimeterWidget.kt -->
+    <string name="altimeter_altitude">ALTITUDE</string>
+    <string name="altimeter_roll">ROLL</string>
+    <string name="altimeter_pitch">PITCH</string>
 </resources>
