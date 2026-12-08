@@ -35,15 +35,21 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.openlauncher.app.R
 import com.openlauncher.app.model.NowPlayingState
 import com.openlauncher.app.service.MediaListenerService
+import com.openlauncher.app.service.UNKNOWN_TITLE
 import kotlin.math.abs
 import kotlinx.coroutines.delay
+
+/** Saved state of the source selector — kept separate from the localized menu labels. */
+private enum class MediaSource { ANY_PLAYER, RADIO }
 
 @Composable
 fun NowPlayingWidget(
@@ -76,15 +82,15 @@ fun NowPlayingWidget(
     val hasAutoApp  = androidAutoPackage.isNotEmpty()
     val hasContent  = state != null && state.title.isNotEmpty()
 
-    var selectedSource by rememberSaveable { mutableStateOf("Any Player") }
+    var selectedSource by rememberSaveable { mutableStateOf(MediaSource.ANY_PLAYER) }
 
     // Auto-switch to radio view when hardware radio is detected.
     // Keyed on presence (not the state object) so freq/RDS updates don't
     // keep forcing the radio view after the user picks "Any Player".
     val hasHardwareRadio = hardwareRadio != null
     LaunchedEffect(hasHardwareRadio) {
-        if (hasHardwareRadio) selectedSource = "FM/AM Radio"
-        else if (selectedSource == "FM/AM Radio") selectedSource = "Any Player"
+        if (hasHardwareRadio) selectedSource = MediaSource.RADIO
+        else if (selectedSource == MediaSource.RADIO) selectedSource = MediaSource.ANY_PLAYER
     }
 
     Box(
@@ -93,7 +99,7 @@ fun NowPlayingWidget(
             .clip(RoundedCornerShape(4.dp))
     ) {
         // 1. CONDITIONAL VIEW TOGGLE
-        if (selectedSource == "FM/AM Radio") {
+        if (selectedSource == MediaSource.RADIO) {
             // Real-tuner radio deck — mirrors the MCU or the radio app's session
             Box(
                 modifier = Modifier
@@ -151,7 +157,7 @@ fun NowPlayingWidget(
             ) {
                 Icon(
                     imageVector = Icons.Default.MoreVert,
-                    contentDescription = "Source Selector",
+                    contentDescription = stringResource(R.string.media_source_selector_cd),
                     tint = selectorIconColor,
                     modifier = Modifier.size(16.dp)
                 )
@@ -164,17 +170,17 @@ fun NowPlayingWidget(
                 modifier = Modifier.background(dropdownBg)
             ) {
                 DropdownMenuItem(
-                    text = { Text("Any Player", color = dropdownText, fontSize = 11.sp) },
+                    text = { Text(stringResource(R.string.media_source_any_player), color = dropdownText, fontSize = 11.sp) },
                     onClick = {
-                        selectedSource = "Any Player"
+                        selectedSource = MediaSource.ANY_PLAYER
                         menuExpanded = false
                     },
                     leadingIcon = { Icon(Icons.Default.MusicNote, null, tint = accent, modifier = Modifier.size(14.dp)) }
                 )
                 DropdownMenuItem(
-                    text = { Text("FM/AM Radio", color = dropdownText, fontSize = 11.sp) },
+                    text = { Text(stringResource(R.string.media_source_radio), color = dropdownText, fontSize = 11.sp) },
                     onClick = {
-                        selectedSource = "FM/AM Radio"
+                        selectedSource = MediaSource.RADIO
                         menuExpanded = false
                     },
                     leadingIcon = { Icon(Icons.Default.Radio, null, tint = accent, modifier = Modifier.size(14.dp)) }
@@ -221,14 +227,14 @@ private fun RadioDeck(
             Icon(Icons.Default.Radio, null, tint = dimColor, modifier = Modifier.size(22.dp))
             Spacer(Modifier.height(6.dp))
             Text(
-                "NO RADIO SOURCE",
+                stringResource(R.string.radio_no_source_title),
                 color = contentColor.copy(alpha = 0.85f),
                 fontSize = 9.sp, fontFamily = FontFamily.Monospace,
                 fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp
             )
             Spacer(Modifier.height(3.dp))
             Text(
-                "Start your head unit's radio app — or assign it below so Open Launcher can mirror and control it",
+                stringResource(R.string.radio_no_source_body),
                 color = dimColor, fontSize = 7.sp, fontFamily = FontFamily.Monospace,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 lineHeight = 10.sp,
@@ -245,7 +251,7 @@ private fun RadioDeck(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    "ASSIGN RADIO APP",
+                    stringResource(R.string.radio_assign_app),
                     color = accent, fontSize = 7.5.sp, fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.Bold, letterSpacing = 1.sp
                 )
@@ -340,7 +346,7 @@ private fun RadioDeck(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    Icons.Default.PowerSettingsNew, "PWR",
+                    Icons.Default.PowerSettingsNew, stringResource(R.string.radio_power_cd),
                     tint = if (powerOn) chipActiveText else dimColor,
                     modifier = Modifier.size(16.dp)
                 )
@@ -365,7 +371,7 @@ private fun RadioDeck(
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    text = (if (!powerOn) "RADIO OFF" else hardwareRadio.stationName ?: "LIVE").uppercase(),
+                    text = (if (!powerOn) stringResource(R.string.radio_status_off) else hardwareRadio.stationName ?: stringResource(R.string.radio_status_live)).uppercase(),
                     color = if (powerOn) accent else dimColor.copy(alpha = 0.5f),
                     fontSize = 8.sp, fontFamily = FontFamily.Monospace,
                     letterSpacing = 1.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
@@ -379,19 +385,19 @@ private fun RadioDeck(
         // ── Row 3: seek + open ────────────────────────────────────────────────
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             RadioFlatButton(
-                label = "◄ SEEK", enabled = powerOn, active = false,
+                label = stringResource(R.string.radio_seek_down), enabled = powerOn, active = false,
                 accent = accent, borderColor = borderColor, dimColor = dimColor,
                 modifier = Modifier.weight(1f),
                 onClick = onRadioSeekDown
             )
             RadioFlatButton(
-                label = "OPEN", enabled = true, active = false,
+                label = stringResource(R.string.radio_open), enabled = true, active = false,
                 accent = accent, borderColor = borderColor, dimColor = dimColor,
                 modifier = Modifier.weight(1f),
                 onClick = onLaunchHardwareRadio
             )
             RadioFlatButton(
-                label = "SEEK ►", enabled = powerOn, active = false,
+                label = stringResource(R.string.radio_seek_up), enabled = powerOn, active = false,
                 accent = accent, borderColor = borderColor, dimColor = dimColor,
                 modifier = Modifier.weight(1f),
                 onClick = onRadioSeekUp
@@ -595,13 +601,14 @@ private fun StandardMinimalPlayer(
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Icon(Icons.Default.MusicNote, null, tint = idleIconColor, modifier = Modifier.size(24.dp))
-                        Text("NO MEDIA PLAYING", color = idleTextColor, fontSize = 7.sp, letterSpacing = 1.sp)
+                        Text(stringResource(R.string.media_idle), color = idleTextColor, fontSize = 7.sp, letterSpacing = 1.sp)
                     }
                 }
             }
         } else {
             // Non-null playing track state
             val nonNullState = state!!
+            val unknownLabel = stringResource(R.string.common_unknown)
             var positionMs by remember { mutableLongStateOf(nonNullState.controller?.playbackState?.position ?: 0L) }
             val durationMs = nonNullState.controller?.metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L
 
@@ -662,7 +669,7 @@ private fun StandardMinimalPlayer(
                         .let { if (!isEditing) it.clickable { onTapToOpenApp() } else it }
                 ) {
                     Text(
-                        text = nonNullState.title,
+                        text = if (nonNullState.title == UNKNOWN_TITLE) unknownLabel else nonNullState.title,
                         style = MaterialTheme.typography.titleMedium,
                         color = currentTextColor,
                         maxLines = 1,
@@ -670,7 +677,7 @@ private fun StandardMinimalPlayer(
                         fontSize = 14.sp
                     )
                     Text(
-                        text = nonNullState.artist.ifEmpty { "Unknown" },
+                        text = nonNullState.artist.ifEmpty { unknownLabel },
                         style = MaterialTheme.typography.bodySmall,
                         color = currentSubTextColor,
                         maxLines = 1,
@@ -703,7 +710,7 @@ private fun StandardMinimalPlayer(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         IconButton(onClick = { if (!isEditing) onPrev() }, modifier = Modifier.size(32.dp)) {
-                            Icon(Icons.Default.SkipPrevious, "Prev", tint = currentIconColor, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Default.SkipPrevious, stringResource(R.string.media_previous_cd), tint = currentIconColor, modifier = Modifier.size(20.dp))
                         }
                         Box(
                             contentAlignment = Alignment.Center,
@@ -715,14 +722,14 @@ private fun StandardMinimalPlayer(
                             IconButton(onClick = { if (!isEditing) onPlayPause() }, modifier = Modifier.size(42.dp)) {
                                 Icon(
                                     imageVector = if (nonNullState.isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                                    contentDescription = if (nonNullState.isPlaying) "Pause" else "Play",
+                                    contentDescription = if (nonNullState.isPlaying) stringResource(R.string.media_pause_cd) else stringResource(R.string.media_play_cd),
                                     tint = currentPlayIconColor,
                                     modifier = Modifier.size(22.dp)
                                 )
                             }
                         }
                         IconButton(onClick = { if (!isEditing) onNext() }, modifier = Modifier.size(32.dp)) {
-                            Icon(Icons.Default.SkipNext, "Next", tint = currentIconColor, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Default.SkipNext, stringResource(R.string.media_next_cd), tint = currentIconColor, modifier = Modifier.size(20.dp))
                         }
                     }
                 }

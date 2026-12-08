@@ -62,8 +62,11 @@ data class WidgetConfig(
     val enabled: Boolean = true
 )
 
+/** Stored default vehicle name. Kept in English because it is persisted; the UI maps it to a localized string. */
+const val DEFAULT_VEHICLE_NAME = "MY CAR"
+
 data class AppSettings(
-    val vehicleName: String = "MY CAR",
+    val vehicleName: String = DEFAULT_VEHICLE_NAME,
     val accentColor: Int = Color.White.toArgb(),
     val backgroundColor: Int = Color.Black.toArgb(),
     val fontColor: Int = Color.White.toArgb(),

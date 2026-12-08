@@ -17,11 +17,13 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.openlauncher.app.R
 import com.openlauncher.app.util.LocationData
 import kotlinx.coroutines.delay
 
@@ -217,7 +219,7 @@ fun TripTrackerWidget(
                     verticalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "DISTANCE // DIST",
+                        text = stringResource(R.string.trip_distance_label),
                         color = labelColor,
                         fontSize = 6.5.sp,
                         fontFamily = FontFamily.Monospace,
@@ -257,14 +259,14 @@ fun TripTrackerWidget(
                     // Hired/Time-Off Indicators
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
-                            text = "[RUNNING]",
+                            text = stringResource(R.string.trip_status_running),
                             color = if (isRunning) activeAccent else dimDisplayColor,
                             fontSize = 6.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = FontFamily.Monospace
                         )
                         Text(
-                            text = "[STOPPED]",
+                            text = stringResource(R.string.trip_status_stopped),
                             color = if (!isRunning && (driveTimeSeconds > 0 || idleTimeSeconds > 0)) teRed else dimDisplayColor,
                             fontSize = 6.sp,
                             fontWeight = FontWeight.Bold,
@@ -282,14 +284,14 @@ fun TripTrackerWidget(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("DRIVE [TIME]", color = labelColor, fontSize = 6.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.trip_drive_time_label), color = labelColor, fontSize = 6.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
                         Box {
                             Text("88:88:88", color = dimDisplayColor, fontSize = 9.sp, fontFamily = FontFamily.Monospace)
                             Text(formatTime(driveTimeSeconds), color = displayColor, fontSize = 9.sp, fontFamily = FontFamily.Monospace)
                         }
                     }
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("IDLE [TIME]", color = labelColor, fontSize = 6.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.trip_idle_time_label), color = labelColor, fontSize = 6.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
                         Box {
                             Text("88:88:88", color = dimDisplayColor, fontSize = 9.sp, fontFamily = FontFamily.Monospace)
                             Text(formatTime(idleTimeSeconds), color = displayColor, fontSize = 9.sp, fontFamily = FontFamily.Monospace)
@@ -305,7 +307,7 @@ fun TripTrackerWidget(
                 ) {
                     Column(horizontalAlignment = Alignment.End) {
                         Text(
-                            text = "AVG SPEED // SPD",
+                            text = stringResource(R.string.trip_avg_speed_label),
                             color = labelColor,
                             fontSize = 6.5.sp,
                             fontFamily = FontFamily.Monospace,
@@ -347,7 +349,7 @@ fun TripTrackerWidget(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        Text("SYS STAT", color = labelColor, fontSize = 6.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.trip_sys_status_label), color = labelColor, fontSize = 6.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
                         Text(
                             text = if (isRunning) "A" else "I",
                             color = if (isRunning) activeAccent else displayColor,
@@ -364,7 +366,7 @@ fun TripTrackerWidget(
                     verticalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = if (isMetric) "ACCEL TEST // 0-100" else "ACCEL TEST // 0-60",
+                        text = if (isMetric) stringResource(R.string.trip_accel_title_metric) else stringResource(R.string.trip_accel_title_imperial),
                         color = labelColor,
                         fontSize = 6.5.sp,
                         fontFamily = FontFamily.Monospace,
@@ -393,7 +395,7 @@ fun TripTrackerWidget(
                             )
                         }
                         Text(
-                            text = "SEC",
+                            text = stringResource(R.string.trip_accel_seconds_unit),
                             color = displayColor,
                             fontSize = 9.sp,
                             fontFamily = FontFamily.Monospace,
@@ -405,21 +407,21 @@ fun TripTrackerWidget(
                     // Acceleration Status indicators
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
-                            text = "[READY]",
+                            text = stringResource(R.string.trip_accel_status_ready),
                             color = if (accelState == "READY") activeAccent else dimDisplayColor,
                             fontSize = 6.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = FontFamily.Monospace
                         )
                         Text(
-                            text = "[RUNNING]",
+                            text = stringResource(R.string.trip_status_running),
                             color = if (accelState == "RUNNING" || isSimulating) Color(0xFFE6A23C) else dimDisplayColor,
                             fontSize = 6.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = FontFamily.Monospace
                         )
                         Text(
-                            text = "[COMPLETE]",
+                            text = stringResource(R.string.trip_accel_status_complete),
                             color = if (accelState == "COMPLETE") teRed else dimDisplayColor,
                             fontSize = 6.sp,
                             fontWeight = FontWeight.Bold,
@@ -439,7 +441,7 @@ fun TripTrackerWidget(
                 ) {
                     Column(horizontalAlignment = Alignment.End) {
                         Text(
-                            text = "SPEED // TARGET %d".format(targetSpeed.toInt()),
+                            text = stringResource(R.string.trip_accel_target_label, targetSpeed.toInt()),
                             color = labelColor,
                             fontSize = 6.5.sp,
                             fontFamily = FontFamily.Monospace,
@@ -479,7 +481,7 @@ fun TripTrackerWidget(
                     
                     Column(horizontalAlignment = Alignment.End) {
                         Text(
-                            text = if (accelState == "READY" && !isSimulating) "TAP SPEED TO TEST" else "BEST RECORD",
+                            text = if (accelState == "READY" && !isSimulating) stringResource(R.string.trip_accel_hint) else stringResource(R.string.trip_accel_best_label),
                             color = if (accelState == "READY" && !isSimulating) activeAccent.copy(alpha = 0.7f) else labelColor,
                             fontSize = 5.5.sp,
                             fontFamily = FontFamily.Monospace,

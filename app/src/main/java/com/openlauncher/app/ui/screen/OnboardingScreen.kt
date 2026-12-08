@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -33,6 +34,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import com.openlauncher.app.R
 import com.openlauncher.app.data.AppSettings
 
 @OptIn(ExperimentalAnimationApi::class)
@@ -138,7 +140,7 @@ fun OnboardingScreen(
                         fontSize = 15.sp
                     )
                     Text(
-                        text = "Designed for the dashboard",
+                        text = stringResource(R.string.onboarding_tagline),
                         color = Color(0xFF666666),
                         fontSize = 11.sp,
                         letterSpacing = 0.5.sp
@@ -147,10 +149,10 @@ fun OnboardingScreen(
 
                 // Step indicator list
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    StepItem(0, "Introduction", currentStep)
-                    StepItem(1, "Location Services", currentStep)
-                    StepItem(2, "Media Integration", currentStep)
-                    StepItem(3, "Ready to Go", currentStep)
+                    StepItem(0, stringResource(R.string.onboarding_step_intro), currentStep)
+                    StepItem(1, stringResource(R.string.onboarding_step_location), currentStep)
+                    StepItem(2, stringResource(R.string.onboarding_step_media), currentStep)
+                    StepItem(3, stringResource(R.string.onboarding_step_ready), currentStep)
                 }
 
                 Text(
@@ -231,7 +233,7 @@ fun OnboardingScreen(
                         ) {
                             Icon(Icons.Default.ArrowBack, null, tint = Color(0xFF888888), modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("BACK", color = Color(0xFF888888), fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                            Text(stringResource(R.string.onboarding_back), color = Color(0xFF888888), fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                         }
                     } else {
                         Spacer(Modifier.width(1.dp))
@@ -247,11 +249,11 @@ fun OnboardingScreen(
                     }
 
                     val nextButtonLabel = when (currentStep) {
-                        0 -> "GET STARTED"
-                        1 -> if (locationGranted) "CONTINUE" else "SKIP FOR NOW"
-                        2 -> if (mediaGranted) "CONTINUE" else "SKIP FOR NOW"
-                        3 -> "FINISH SETUP"
-                        else -> "CONTINUE"
+                        0 -> stringResource(R.string.onboarding_get_started)
+                        1 -> if (locationGranted) stringResource(R.string.onboarding_continue) else stringResource(R.string.onboarding_skip)
+                        2 -> if (mediaGranted) stringResource(R.string.onboarding_continue) else stringResource(R.string.onboarding_skip)
+                        3 -> stringResource(R.string.onboarding_finish)
+                        else -> stringResource(R.string.onboarding_continue)
                     }
 
                     val nextButtonIcon = if (currentStep == 3) Icons.Default.Check else Icons.Default.ArrowForward
@@ -336,7 +338,7 @@ private fun StepItem(stepIndex: Int, title: String, currentStep: Int) {
 private fun IntroStep(accent: Color) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text(
-            text = "WELCOME TO OPEN LAUNCHER",
+            text = stringResource(R.string.onboarding_intro_title),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             color = accent,
@@ -344,7 +346,7 @@ private fun IntroStep(accent: Color) {
             fontSize = 20.sp
         )
         Text(
-            text = "A clean, modern landscape dashboard designed to be the ultimate companion for your car's screen.",
+            text = stringResource(R.string.onboarding_intro_body),
             color = Color(0xFFAAAAAA),
             fontSize = 13.sp,
             lineHeight = 20.sp
@@ -353,9 +355,9 @@ private fun IntroStep(accent: Color) {
         Spacer(Modifier.height(8.dp))
 
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            BulletItem(Icons.Default.CloudOff, "100% Offline-Based", "No reliance on a mobile signal or network connection to function. Speedometer, compass telemetry, and altimeter operate entirely offline.")
-            BulletItem(Icons.Default.Palette, "Highly Customizable Dashboard", "Tailor color accents, background gradients, typography fonts, system units, and drag-and-drop to rearrange your tiles.")
-            BulletItem(Icons.Default.VolumeUp, "Soundboard & Media Shortcuts", "Trigger custom soundboard sound effects, manage CarPlay & Android Auto shortcuts, and control active media players.")
+            BulletItem(Icons.Default.CloudOff, stringResource(R.string.onboarding_intro_offline_title), stringResource(R.string.onboarding_intro_offline_body))
+            BulletItem(Icons.Default.Palette, stringResource(R.string.onboarding_intro_custom_title), stringResource(R.string.onboarding_intro_custom_body))
+            BulletItem(Icons.Default.VolumeUp, stringResource(R.string.onboarding_intro_media_title), stringResource(R.string.onboarding_intro_media_body))
         }
     }
 }
@@ -364,7 +366,7 @@ private fun IntroStep(accent: Color) {
 private fun LocationStep(accent: Color, isGranted: Boolean, onGrant: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text(
-            text = "TELEMETRY & WEATHER",
+            text = stringResource(R.string.onboarding_location_title),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             color = accent,
@@ -372,7 +374,7 @@ private fun LocationStep(accent: Color, isGranted: Boolean, onGrant: () -> Unit)
             fontSize = 20.sp
         )
         Text(
-            text = "To compute your real-time speed, compass bearing, altitude telemetry, and update local weather conditions, Open Launcher requires high-precision GPS services.",
+            text = stringResource(R.string.onboarding_location_body),
             color = Color(0xFFAAAAAA),
             fontSize = 13.sp,
             lineHeight = 20.sp
@@ -399,13 +401,13 @@ private fun LocationStep(accent: Color, isGranted: Boolean, onGrant: () -> Unit)
                 )
                 Column {
                     Text(
-                        text = if (isGranted) "Permission Granted" else "Permission Required",
+                        text = if (isGranted) stringResource(R.string.onboarding_location_granted_title) else stringResource(R.string.onboarding_location_required_title),
                         color = Color.White,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = if (isGranted) "GPS telemetry is active and ready." else "Telemetry is currently disabled.",
+                        text = if (isGranted) stringResource(R.string.onboarding_location_granted_body) else stringResource(R.string.onboarding_location_required_body),
                         color = Color(0xFF888888),
                         fontSize = 11.sp
                     )
@@ -423,7 +425,7 @@ private fun LocationStep(accent: Color, isGranted: Boolean, onGrant: () -> Unit)
             ) {
                 Icon(Icons.Default.LocationOn, null, tint = Color.Black, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("GRANT ACCESS", color = Color.Black, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, fontSize = 12.sp)
+                Text(stringResource(R.string.onboarding_location_grant), color = Color.Black, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, fontSize = 12.sp)
             }
         }
     }
@@ -433,7 +435,7 @@ private fun LocationStep(accent: Color, isGranted: Boolean, onGrant: () -> Unit)
 private fun MediaStep(accent: Color, isGranted: Boolean, onGrant: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text(
-            text = "MEDIA INTEGRATION",
+            text = stringResource(R.string.onboarding_media_title),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             color = accent,
@@ -441,7 +443,7 @@ private fun MediaStep(accent: Color, isGranted: Boolean, onGrant: () -> Unit) {
             fontSize = 20.sp
         )
         Text(
-            text = "To capture live album art, track info, progress bars, and provide playback control from your dashboard cards, Open Launcher listens to active media notifications.",
+            text = stringResource(R.string.onboarding_media_body),
             color = Color(0xFFAAAAAA),
             fontSize = 13.sp,
             lineHeight = 20.sp
@@ -468,13 +470,13 @@ private fun MediaStep(accent: Color, isGranted: Boolean, onGrant: () -> Unit) {
                 )
                 Column {
                     Text(
-                        text = if (isGranted) "Notification Access Granted" else "Notification Access Required",
+                        text = if (isGranted) stringResource(R.string.onboarding_media_granted_title) else stringResource(R.string.onboarding_media_required_title),
                         color = Color.White,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = if (isGranted) "Music player widget is connected." else "Now Playing dashboard will remain inactive.",
+                        text = if (isGranted) stringResource(R.string.onboarding_media_granted_body) else stringResource(R.string.onboarding_media_required_body),
                         color = Color(0xFF888888),
                         fontSize = 11.sp
                     )
@@ -492,7 +494,7 @@ private fun MediaStep(accent: Color, isGranted: Boolean, onGrant: () -> Unit) {
             ) {
                 Icon(Icons.Default.VolumeUp, null, tint = Color.Black, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("ENABLE MEDIA LISTENER", color = Color.Black, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, fontSize = 12.sp)
+                Text(stringResource(R.string.onboarding_media_grant), color = Color.Black, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, fontSize = 12.sp)
             }
         }
     }
@@ -502,7 +504,7 @@ private fun MediaStep(accent: Color, isGranted: Boolean, onGrant: () -> Unit) {
 private fun FinalStep(accent: Color, onSetDefault: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text(
-            text = "READY FOR THE ROAD!",
+            text = stringResource(R.string.onboarding_ready_title),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             color = accent,
@@ -510,7 +512,7 @@ private fun FinalStep(accent: Color, onSetDefault: () -> Unit) {
             fontSize = 20.sp
         )
         Text(
-            text = "You are all set up and ready to go. You can set Open Launcher as your default home app so it launches automatically whenever you start your vehicle.",
+            text = stringResource(R.string.onboarding_ready_body),
             color = Color(0xFFAAAAAA),
             fontSize = 13.sp,
             lineHeight = 20.sp
@@ -526,7 +528,7 @@ private fun FinalStep(accent: Color, onSetDefault: () -> Unit) {
         ) {
             Icon(Icons.Default.Home, null, tint = Color.White, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(8.dp))
-            Text("SET AS DEFAULT", color = Color.White, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, fontSize = 12.sp)
+            Text(stringResource(R.string.onboarding_ready_set_default), color = Color.White, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, fontSize = 12.sp)
         }
     }
 }

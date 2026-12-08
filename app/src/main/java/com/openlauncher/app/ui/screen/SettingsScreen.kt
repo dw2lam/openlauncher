@@ -23,8 +23,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.openlauncher.app.R
+import com.openlauncher.app.data.DEFAULT_VEHICLE_NAME
 import com.openlauncher.app.data.AppFont
 import com.openlauncher.app.data.AppSettings
 import com.openlauncher.app.data.DayNightMode
@@ -38,6 +41,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import com.openlauncher.app.ui.components.ColorPickerDialog
 import com.openlauncher.app.ui.components.ConfirmDialog
+import com.openlauncher.app.ui.components.displayLabel
+import kotlin.math.roundToInt
 
 // Resolved at call site via LocalDayMode — see SettingsDivider / SettingsSection
 
@@ -88,7 +93,7 @@ fun SettingsScreen(
     ) {
         // ── Title ────────────────────────────────────────────────────────────
         Text(
-            text          = "SETTINGS",
+            text          = stringResource(R.string.settings_title),
             style         = MaterialTheme.typography.titleLarge,
             color         = if (isDayMode) Color(0xFF111111) else accent,
             letterSpacing = 3.sp,
@@ -98,7 +103,7 @@ fun SettingsScreen(
         Spacer(Modifier.height(4.dp))
 
         // ── Permissions ──────────────────────────────────────────────────────
-        SettingsSection("Permissions") {
+        SettingsSection(stringResource(R.string.settings_section_permissions)) {
             val isMediaConnected by com.openlauncher.app.service.MediaListenerService.isConnected.collectAsState()
 
             // Bumped on ON_RESUME so statuses refresh when the user returns from
@@ -139,9 +144,9 @@ fun SettingsScreen(
             ) { permissionRefresh++ }
 
             SettingsButton(
-                label    = "Set as Default Launcher",
-                sublabel = if (isDefaultLauncher) "Active — Open Launcher is the home app"
-                           else "Required so the head unit boots into Open Launcher",
+                label    = stringResource(R.string.settings_perm_launcher_title),
+                sublabel = if (isDefaultLauncher) stringResource(R.string.settings_perm_launcher_summary_on)
+                           else stringResource(R.string.settings_perm_launcher_summary_off),
                 icon     = Icons.Default.Home,
                 accent   = if (isDefaultLauncher) accent else Color(0xFF993333),
                 onClick  = {
@@ -178,8 +183,8 @@ fun SettingsScreen(
             )
             SettingsDivider()
             SettingsButton(
-                label    = "Notification Access",
-                sublabel = if (isMediaConnected) "Granted — media controls active" else "Required for Now Playing widget",
+                label    = stringResource(R.string.settings_perm_notification_title),
+                sublabel = if (isMediaConnected) stringResource(R.string.settings_perm_notification_summary_on) else stringResource(R.string.settings_perm_notification_summary_off),
                 icon     = if (isMediaConnected) Icons.Default.NotificationsActive else Icons.Default.NotificationsOff,
                 accent   = if (isMediaConnected) accent else Color(0xFF993333),
                 onClick  = {
@@ -191,8 +196,8 @@ fun SettingsScreen(
             )
             SettingsDivider()
             SettingsButton(
-                label    = "Draw Over Other Apps",
-                sublabel = if (canDrawOverlays) "Granted — PIP overlay enabled" else "Required for PIP floating window",
+                label    = stringResource(R.string.settings_perm_overlay_title),
+                sublabel = if (canDrawOverlays) stringResource(R.string.settings_perm_overlay_summary_on) else stringResource(R.string.settings_perm_overlay_summary_off),
                 icon     = if (canDrawOverlays) Icons.Default.Layers else Icons.Default.LayersClear,
                 accent   = if (canDrawOverlays) accent else Color(0xFF993333),
                 onClick  = {
@@ -210,8 +215,8 @@ fun SettingsScreen(
             )
             SettingsDivider()
             SettingsButton(
-                label    = "Location Access",
-                sublabel = if (hasLocation) "Granted — GPS, compass & weather active" else "Required for compass, speed & weather",
+                label    = stringResource(R.string.settings_perm_location_title),
+                sublabel = if (hasLocation) stringResource(R.string.settings_perm_location_summary_on) else stringResource(R.string.settings_perm_location_summary_off),
                 icon     = if (hasLocation) Icons.Default.LocationOn else Icons.Default.LocationOff,
                 accent   = if (hasLocation) accent else Color(0xFF993333),
                 onClick  = {
@@ -237,10 +242,13 @@ fun SettingsScreen(
         }
 
         // ── Vehicle Name ─────────────────────────────────────────────────────
-        SettingsSection("Vehicle") {
-            var nameInput by remember(settings.vehicleName) { mutableStateOf(settings.vehicleName) }
+        SettingsSection(stringResource(R.string.settings_section_vehicle)) {
+            // The stored default ("MY CAR") is shown translated; English is unchanged.
+            val defaultVehicleName = stringResource(R.string.home_vehicle_name_default)
+            val shownVehicleName = if (settings.vehicleName == DEFAULT_VEHICLE_NAME) defaultVehicleName else settings.vehicleName
+            var nameInput by remember(shownVehicleName) { mutableStateOf(shownVehicleName) }
             SettingsRow(
-                label    = "Vehicle Name",
+                label    = stringResource(R.string.settings_vehicle_name_title),
                 sublabel = "",
                 icon     = Icons.Default.DirectionsCar
             ) {
@@ -248,15 +256,15 @@ fun SettingsScreen(
                     OutlinedTextField(
                         value         = nameInput,
                         onValueChange = { nameInput = it },
-                        placeholder   = { Text("MY CAR", color = if (isDayMode) Color(0xFF999999) else Color(0xFF444444), fontSize = 12.sp) },
+                        placeholder   = { Text(stringResource(R.string.home_vehicle_name_default), color = if (isDayMode) Color(0xFF999999) else Color(0xFF444444), fontSize = 12.sp) },
                         singleLine    = true,
                         textStyle     = LocalTextStyle.current.copy(fontSize = 12.sp, color = if (isDayMode) Color(0xFF111111) else Color.White),
                         colors        = outlinedFieldColors(accent),
                         modifier      = Modifier.width(140.dp)
                     )
-                    if (nameInput != settings.vehicleName) {
+                    if (nameInput != shownVehicleName) {
                         IconButton(onClick = { onUpdate { copy(vehicleName = nameInput) } }, modifier = Modifier.size(32.dp)) {
-                            Icon(Icons.Default.Check, "Save", tint = accent, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.Check, stringResource(R.string.common_save), tint = accent, modifier = Modifier.size(16.dp))
                         }
                     }
                 }
@@ -265,11 +273,11 @@ fun SettingsScreen(
             SettingsDivider()
 
             SettingsRow(
-                label    = "Sidebar Position",
+                label    = stringResource(R.string.settings_sidebar_position_title),
                 sublabel = when (settings.sidebarPosition) {
-                    SidebarPosition.LEFT   -> "Left side"
-                    SidebarPosition.RIGHT  -> "Right side"
-                    SidebarPosition.BOTTOM -> "Bottom"
+                    SidebarPosition.LEFT   -> stringResource(R.string.settings_sidebar_position_summary_left)
+                    SidebarPosition.RIGHT  -> stringResource(R.string.settings_sidebar_position_summary_right)
+                    SidebarPosition.BOTTOM -> stringResource(R.string.settings_sidebar_position_summary_bottom)
                 },
                 icon     = Icons.Default.SwapHoriz
             ) {
@@ -281,9 +289,9 @@ fun SettingsScreen(
                             label    = {
                                 Text(
                                     when (pos) {
-                                        SidebarPosition.LEFT   -> "Left"
-                                        SidebarPosition.RIGHT  -> "Right"
-                                        SidebarPosition.BOTTOM -> "Bottom"
+                                        SidebarPosition.LEFT   -> stringResource(R.string.settings_sidebar_position_option_left)
+                                        SidebarPosition.RIGHT  -> stringResource(R.string.settings_sidebar_position_option_right)
+                                        SidebarPosition.BOTTOM -> stringResource(R.string.settings_sidebar_position_option_bottom)
                                     },
                                     fontSize = 9.sp,
                                     letterSpacing = 0.5.sp
@@ -301,8 +309,8 @@ fun SettingsScreen(
             if (settings.sidebarPosition == SidebarPosition.BOTTOM) {
                 SettingsDivider()
                 SettingsRow(
-                    label    = "Shortcuts Side",
-                    sublabel = if (settings.bottomBarShortcutsRight) "Right — nav buttons on left" else "Left — nav buttons on right",
+                    label    = stringResource(R.string.settings_shortcuts_side_title),
+                    sublabel = if (settings.bottomBarShortcutsRight) stringResource(R.string.settings_shortcuts_side_summary_right) else stringResource(R.string.settings_shortcuts_side_summary_left),
                     icon     = Icons.Default.FormatAlignRight
                 ) {
                     Switch(
@@ -315,12 +323,12 @@ fun SettingsScreen(
 
             SettingsDivider()
 
-            SettingsRow(label = "Unit System", sublabel = if (settings.unitSystem == UnitSystem.METRIC) "Metric (°C, km)" else "Imperial (°F, mi)", icon = Icons.Default.Straighten) {
+            SettingsRow(label = stringResource(R.string.settings_units_title), sublabel = if (settings.unitSystem == UnitSystem.METRIC) stringResource(R.string.settings_units_summary_metric) else stringResource(R.string.settings_units_summary_imperial), icon = Icons.Default.Straighten) {
                 Row {
                     FilterChip(
                         selected = settings.unitSystem == UnitSystem.METRIC,
                         onClick  = { onUpdate { copy(unitSystem = UnitSystem.METRIC) } },
-                        label    = { Text("Metric", fontSize = 11.sp) },
+                        label    = { Text(stringResource(R.string.settings_units_option_metric), fontSize = 11.sp) },
                         colors   = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = accent,
                             selectedLabelColor     = Color.Black
@@ -330,7 +338,7 @@ fun SettingsScreen(
                     FilterChip(
                         selected = settings.unitSystem == UnitSystem.IMPERIAL,
                         onClick  = { onUpdate { copy(unitSystem = UnitSystem.IMPERIAL) } },
-                        label    = { Text("Imperial", fontSize = 11.sp) },
+                        label    = { Text(stringResource(R.string.settings_units_option_imperial), fontSize = 11.sp) },
                         colors   = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = accent,
                             selectedLabelColor     = Color.Black
@@ -341,15 +349,15 @@ fun SettingsScreen(
         }
 
         // ── Sidebar Shortcuts ─────────────────────────────────────────────────
-        SettingsSection("Sidebar") {
+        SettingsSection(stringResource(R.string.settings_section_sidebar)) {
             settings.shortcuts.forEachIndexed { index, shortcut ->
                 if (index > 0) SettingsDivider()
                 SettingsRow(
-                    label    = "Slot ${index + 1}",
+                    label    = stringResource(R.string.settings_slot_title, index + 1),
                     sublabel = when {
-                        shortcut.label.isNotEmpty()       -> shortcut.label
+                        shortcut.label.isNotEmpty()       -> shortcut.displayLabel()
                         shortcut.packageName.isNotEmpty() -> shortcut.packageName
-                        else                              -> "Empty"
+                        else                              -> stringResource(R.string.settings_slot_empty)
                     },
                     icon     = Icons.Default.Apps
                 ) {
@@ -371,8 +379,8 @@ fun SettingsScreen(
             SettingsDivider()
 
             SettingsButton(
-                label    = "Add Slot",
-                sublabel = "Append an empty shortcut to the sidebar",
+                label    = stringResource(R.string.settings_slot_add_title),
+                sublabel = stringResource(R.string.settings_slot_add_summary),
                 icon     = Icons.Default.Add,
                 accent   = accent,
                 onClick  = { onUpdate { copy(shortcuts = shortcuts + ShortcutConfig()) } }
@@ -380,15 +388,15 @@ fun SettingsScreen(
         }
 
         // ── Appearance ───────────────────────────────────────────────────────
-        SettingsSection("Appearance") {
+        SettingsSection(stringResource(R.string.settings_section_appearance)) {
             // Display Mode
             SettingsRow(
-                label    = "Display Mode",
+                label    = stringResource(R.string.settings_display_mode_title),
                 sublabel = when (settings.dayNightMode) {
-                    DayNightMode.DARK   -> "Always dark"
-                    DayNightMode.LIGHT  -> "Always light"
-                    DayNightMode.AUTO   -> "Sunrise / sunset"
-                    DayNightMode.SYSTEM -> "Follows system theme"
+                    DayNightMode.DARK   -> stringResource(R.string.settings_display_mode_summary_dark)
+                    DayNightMode.LIGHT  -> stringResource(R.string.settings_display_mode_summary_light)
+                    DayNightMode.AUTO   -> stringResource(R.string.settings_display_mode_summary_auto)
+                    DayNightMode.SYSTEM -> stringResource(R.string.settings_display_mode_summary_system)
                 },
                 icon = when (settings.dayNightMode) {
                     DayNightMode.DARK   -> Icons.Default.NightlightRound
@@ -405,10 +413,10 @@ fun SettingsScreen(
                             label    = {
                                 Text(
                                     text      = when (mode) {
-                                        DayNightMode.DARK   -> "Dark"
-                                        DayNightMode.LIGHT  -> "Light"
-                                        DayNightMode.AUTO   -> "Sunset"
-                                        DayNightMode.SYSTEM -> "System"
+                                        DayNightMode.DARK   -> stringResource(R.string.settings_display_mode_option_dark)
+                                        DayNightMode.LIGHT  -> stringResource(R.string.settings_display_mode_option_light)
+                                        DayNightMode.AUTO   -> stringResource(R.string.settings_display_mode_option_auto)
+                                        DayNightMode.SYSTEM -> stringResource(R.string.settings_display_mode_option_system)
                                     },
                                     fontSize  = 9.sp,
                                     letterSpacing = 0.5.sp
@@ -427,8 +435,8 @@ fun SettingsScreen(
 
             // Accent color
             SettingsRow(
-                label    = "Accent Color",
-                sublabel = "UI highlight color",
+                label    = stringResource(R.string.settings_accent_color_title),
+                sublabel = stringResource(R.string.settings_accent_color_summary),
                 icon     = Icons.Default.Palette
             ) {
                 Box(
@@ -444,8 +452,8 @@ fun SettingsScreen(
 
             // Background color + gradient
             SettingsRow(
-                label    = "Background",
-                sublabel = if (settings.useGradient) "Gradient" else "Solid color",
+                label    = stringResource(R.string.settings_background_title),
+                sublabel = if (settings.useGradient) stringResource(R.string.settings_background_summary_gradient) else stringResource(R.string.settings_background_summary_solid),
                 icon     = Icons.Default.FormatColorFill
             ) {
                 Row(
@@ -488,7 +496,7 @@ fun SettingsScreen(
                             contentPadding = PaddingValues(horizontal = 6.dp),
                             modifier = Modifier.height(28.dp)
                         ) {
-                            Text("DEFAULT", color = accent, fontSize = 9.sp, letterSpacing = 1.sp)
+                            Text(stringResource(R.string.settings_background_reset), color = accent, fontSize = 9.sp, letterSpacing = 1.sp)
                         }
                     }
                 }
@@ -498,8 +506,8 @@ fun SettingsScreen(
 
             // Font Color row
             SettingsRow(
-                label    = "Font Color",
-                sublabel = "Custom text color in dark mode",
+                label    = stringResource(R.string.settings_font_color_title),
+                sublabel = stringResource(R.string.settings_font_color_summary),
                 icon     = Icons.Default.FormatSize
             ) {
                 Box(
@@ -513,7 +521,7 @@ fun SettingsScreen(
 
             SettingsDivider()
 
-            SettingsRow(label = "Use Gradient", sublabel = "Blend two colors as background", icon = Icons.Default.Gradient) {
+            SettingsRow(label = stringResource(R.string.settings_gradient_title), sublabel = stringResource(R.string.settings_gradient_summary), icon = Icons.Default.Gradient) {
                 Switch(checked = settings.useGradient,
                     onCheckedChange = { onUpdate { copy(useGradient = it) } },
                     colors = switchColors(accent))
@@ -522,12 +530,12 @@ fun SettingsScreen(
             if (settings.useGradient) {
                 SettingsDivider()
                 SettingsRow(
-                    label    = "Gradient Direction",
+                    label    = stringResource(R.string.settings_gradient_direction_title),
                     sublabel = when (settings.gradientDirection) {
-                        GradientDirection.TOP_TO_BOTTOM -> "Top to Bottom"
-                        GradientDirection.LEFT_TO_RIGHT -> "Left to Right"
-                        GradientDirection.DIAGONAL      -> "Diagonal (Linear)"
-                        GradientDirection.RADIAL        -> "Radial (Circular)"
+                        GradientDirection.TOP_TO_BOTTOM -> stringResource(R.string.settings_gradient_direction_summary_vertical)
+                        GradientDirection.LEFT_TO_RIGHT -> stringResource(R.string.settings_gradient_direction_summary_horizontal)
+                        GradientDirection.DIAGONAL      -> stringResource(R.string.settings_gradient_direction_summary_diagonal)
+                        GradientDirection.RADIAL        -> stringResource(R.string.settings_gradient_direction_summary_radial)
                     },
                     icon     = Icons.Default.TrendingFlat
                 ) {
@@ -539,10 +547,10 @@ fun SettingsScreen(
                                 label    = {
                                     Text(
                                         text      = when (dir) {
-                                            GradientDirection.TOP_TO_BOTTOM -> "Vertical"
-                                            GradientDirection.LEFT_TO_RIGHT -> "Horizontal"
-                                            GradientDirection.DIAGONAL      -> "Diagonal"
-                                            GradientDirection.RADIAL        -> "Radial"
+                                            GradientDirection.TOP_TO_BOTTOM -> stringResource(R.string.settings_gradient_direction_option_vertical)
+                                            GradientDirection.LEFT_TO_RIGHT -> stringResource(R.string.settings_gradient_direction_option_horizontal)
+                                            GradientDirection.DIAGONAL      -> stringResource(R.string.settings_gradient_direction_option_diagonal)
+                                            GradientDirection.RADIAL        -> stringResource(R.string.settings_gradient_direction_option_radial)
                                         },
                                         fontSize  = 9.sp,
                                         letterSpacing = 0.5.sp
@@ -562,8 +570,8 @@ fun SettingsScreen(
 
             // Wallpaper
             SettingsButton(
-                label    = "Set Wallpaper",
-                sublabel = if (settings.wallpaperUri.isNotEmpty()) "Custom wallpaper active" else "Choose image from gallery",
+                label    = stringResource(R.string.settings_wallpaper_title),
+                sublabel = if (settings.wallpaperUri.isNotEmpty()) stringResource(R.string.settings_wallpaper_summary_on) else stringResource(R.string.settings_wallpaper_summary_off),
                 icon     = Icons.Default.Wallpaper,
                 accent   = accent,
                 onClick  = { wallpaperPicker.launch(arrayOf("image/*")) }
@@ -571,7 +579,7 @@ fun SettingsScreen(
             if (settings.wallpaperUri.isNotEmpty()) {
                 Column {
                     SettingsRow(
-                        label    = "Wallpaper Dim",
+                        label    = stringResource(R.string.settings_wallpaper_dim_title),
                         sublabel = "${"%.0f".format(settings.wallpaperDim * 100)}%",
                         icon     = Icons.Default.BrightnessLow
                     ) {}
@@ -588,15 +596,15 @@ fun SettingsScreen(
                         onClick  = { onUpdate { copy(wallpaperUri = "") } },
                         modifier = Modifier.align(Alignment.End)
                     ) {
-                        Text("REMOVE WALLPAPER", color = Color(0xFF993333), fontSize = 9.sp, letterSpacing = 1.sp)
+                        Text(stringResource(R.string.settings_wallpaper_remove), color = Color(0xFF993333), fontSize = 9.sp, letterSpacing = 1.sp)
                     }
                 }
             }
         }
 
         // ── Typography ───────────────────────────────────────────────────────
-        SettingsSection("Typography") {
-            SettingsRow(label = "Font", sublabel = fontDisplayName(settings.appFont), icon = Icons.Default.FontDownload) {
+        SettingsSection(stringResource(R.string.settings_section_typography)) {
+            SettingsRow(label = stringResource(R.string.settings_font_title), sublabel = fontDisplayName(settings.appFont), icon = Icons.Default.FontDownload) {
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     com.openlauncher.app.data.AppFont.entries.forEach { font ->
                         FilterChip(
@@ -614,7 +622,7 @@ fun SettingsScreen(
 
             SettingsDivider()
 
-            SettingsRow(label = "Bold Font", sublabel = "Heavier weight across all text", icon = Icons.Default.FormatBold) {
+            SettingsRow(label = stringResource(R.string.settings_font_bold_title), sublabel = stringResource(R.string.settings_font_bold_summary), icon = Icons.Default.FormatBold) {
                 Switch(
                     checked         = settings.fontBold,
                     onCheckedChange = { onUpdate { copy(fontBold = it) } },
@@ -626,7 +634,7 @@ fun SettingsScreen(
 
             Column {
                 SettingsRow(
-                    label    = "Text Scale",
+                    label    = stringResource(R.string.settings_text_scale_title),
                     sublabel = "${"%.0f".format(settings.textScale * 100)}%",
                     icon     = Icons.Default.TextFields
                 ) {}
@@ -644,8 +652,8 @@ fun SettingsScreen(
 
             Column {
                 SettingsRow(
-                    label    = "UI Scale",
-                    sublabel = "${"%.0f".format(settings.uiScale * 100)}%  — scales all elements",
+                    label    = stringResource(R.string.settings_ui_scale_title),
+                    sublabel = stringResource(R.string.settings_ui_scale_summary, (settings.uiScale * 100).roundToInt()),
                     icon     = Icons.Default.ZoomIn
                 ) {}
                 Slider(
@@ -660,20 +668,20 @@ fun SettingsScreen(
         }
 
         // ── GPS & Calibration ───────────────────────────────────────────────
-        SettingsSection("GPS & Calibration") {
-            var calibrationStatus by remember { mutableStateOf<String?>(null) }
+        SettingsSection(stringResource(R.string.settings_section_gps)) {
+            var calibrationStatus by remember { mutableStateOf<Int?>(null) } // @StringRes id
             val coroutineScope = rememberCoroutineScope()
             var isCalibratingCompass by remember { mutableStateOf(false) }
             var compassCountdown by remember { mutableIntStateOf(0) }
 
             // 1. Reset A-GPS Button
             SettingsButton(
-                label    = "Reset A-GPS Assistance Data",
-                sublabel = calibrationStatus ?: "Forces cold start to download fresh satellite orbits entirely offline",
+                label    = stringResource(R.string.settings_agps_reset_title),
+                sublabel = stringResource(calibrationStatus ?: R.string.settings_agps_reset_summary),
                 icon     = Icons.Default.MyLocation,
                 accent   = accent,
                 onClick  = {
-                    calibrationStatus = "Clearing A-GPS cache..."
+                    calibrationStatus = R.string.settings_agps_status_clearing
                     val lm = context.getSystemService(android.content.Context.LOCATION_SERVICE) as android.location.LocationManager
                     var success = false
                     try {
@@ -687,9 +695,9 @@ fun SettingsScreen(
                     }
 
                     calibrationStatus = if (success) {
-                        "Cold start forced — go outdoors for a fresh satellite lock (2–3 min)"
+                        R.string.settings_agps_status_success
                     } else {
-                        "Not supported by this device's GPS driver — no data was cleared"
+                        R.string.settings_agps_status_unsupported
                     }
                 }
             )
@@ -701,11 +709,11 @@ fun SettingsScreen(
             // diverse readings. The timer guides the sweep; it does not (and
             // cannot) apply offsets itself, so the message must not claim it did.
             SettingsButton(
-                label    = "Magnetometer Sweep (Parking Lot)",
+                label    = stringResource(R.string.settings_compass_sweep_title),
                 sublabel = if (isCalibratingCompass) {
-                    "Sweep active: Drive slowly in two 360° circles... (${compassCountdown}s remaining)"
+                    stringResource(R.string.settings_compass_sweep_summary_active, compassCountdown)
                 } else {
-                    "Guided sweep — Android self-calibrates the compass while you circle"
+                    stringResource(R.string.settings_compass_sweep_summary)
                 },
                 icon     = Icons.Default.Navigation,
                 accent   = if (isCalibratingCompass) Color.Green else accent,
@@ -719,7 +727,7 @@ fun SettingsScreen(
                                 compassCountdown--
                             }
                             isCalibratingCompass = false
-                            calibrationStatus = "Sweep complete — check the compass widget; if heading is still off, use the manual offset below"
+                            calibrationStatus = R.string.settings_compass_sweep_status_done
                         }
                     }
                 }
@@ -730,8 +738,11 @@ fun SettingsScreen(
             // 4. Manual Compass Heading Offset Slider
             Column(modifier = Modifier.padding(bottom = 8.dp)) {
                 SettingsRow(
-                    label    = "Compass Heading Offset",
-                    sublabel = "Manual Alignment: ${if (settings.compassOffset >= 0) "+" else ""}${settings.compassOffset.toInt()}°  — aligns compass with vehicle front",
+                    label    = stringResource(R.string.settings_compass_offset_title),
+                    sublabel = stringResource(
+                        R.string.settings_compass_offset_summary,
+                        "${if (settings.compassOffset >= 0) "+" else ""}${settings.compassOffset.toInt()}"
+                    ),
                     icon     = Icons.Default.Explore
                 ) {}
                 Slider(
@@ -746,10 +757,10 @@ fun SettingsScreen(
         }
 
         // ── Updates ──────────────────────────────────────────────────────────
-        SettingsSection("Updates") {
+        SettingsSection(stringResource(R.string.settings_section_updates)) {
             SettingsButton(
-                label    = "Check for Updates",
-                sublabel = "View releases on GitHub",
+                label    = stringResource(R.string.settings_updates_title),
+                sublabel = stringResource(R.string.settings_updates_summary),
                 icon     = Icons.Default.SystemUpdate,
                 accent   = accent,
                 onClick  = {
@@ -760,7 +771,7 @@ fun SettingsScreen(
         }
 
         // ── Maintenance ──────────────────────────────────────────────────────
-        SettingsSection("Maintenance") {
+        SettingsSection(stringResource(R.string.settings_section_maintenance)) {
             Spacer(Modifier.height(8.dp))
             Button(
                 onClick  = { showResetDialog = true },
@@ -770,7 +781,7 @@ fun SettingsScreen(
             ) {
                 Icon(Icons.Default.RestartAlt, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Reset to Defaults", color = MaterialTheme.colorScheme.error, fontSize = 13.sp, letterSpacing = 1.sp)
+                Text(stringResource(R.string.settings_reset_button), color = MaterialTheme.colorScheme.error, fontSize = 13.sp, letterSpacing = 1.sp)
             }
             Spacer(Modifier.height(8.dp))
         }
@@ -778,7 +789,7 @@ fun SettingsScreen(
         Spacer(Modifier.height(32.dp))
 
         Text(
-            text          = "v0.0.5  ·  Made by David Lam  ·  2026",
+            text          = stringResource(R.string.settings_footer, "0.0.5"),
             color         = if (isDayMode) Color(0xFFAAAAAA) else Color(0xFF2A2A2A),
             fontSize      = 10.sp,
             letterSpacing = 1.sp,
@@ -792,9 +803,9 @@ fun SettingsScreen(
     // ── Dialogs ──────────────────────────────────────────────────────────────
     if (showResetDialog) {
         ConfirmDialog(
-            title        = "Reset Settings",
-            message      = "Are you sure you want to reset all settings to default? This cannot be undone.",
-            confirmLabel = "Reset",
+            title        = stringResource(R.string.settings_reset_dialog_title),
+            message      = stringResource(R.string.settings_reset_dialog_message),
+            confirmLabel = stringResource(R.string.common_reset),
             onConfirm    = { onReset(); showResetDialog = false },
             onDismiss    = { showResetDialog = false }
         )
@@ -802,7 +813,7 @@ fun SettingsScreen(
 
     if (showAccentPicker) {
         ColorPickerDialog(
-            title           = "Accent Color",
+            title           = stringResource(R.string.settings_accent_color_title),
             initialColor    = Color(settings.accentColor),
             onColorSelected = { c -> onUpdate { copy(accentColor = c.toArgb()) } },
             onDismiss       = { showAccentPicker = false }
@@ -811,7 +822,7 @@ fun SettingsScreen(
 
     if (showBgPicker) {
         ColorPickerDialog(
-            title           = "Background Color",
+            title           = stringResource(R.string.settings_background_color_dialog_title),
             initialColor    = Color(settings.backgroundColor),
             onColorSelected = { c -> 
                 onUpdate { 
@@ -827,7 +838,7 @@ fun SettingsScreen(
 
     if (showGradientEndPicker) {
         ColorPickerDialog(
-            title           = "Gradient End Color",
+            title           = stringResource(R.string.settings_gradient_end_color_dialog_title),
             initialColor    = Color(settings.gradientEndColor),
             onColorSelected = { c -> 
                 onUpdate { 
@@ -843,7 +854,7 @@ fun SettingsScreen(
 
     if (showFontColorPicker) {
         ColorPickerDialog(
-            title           = "Font Color",
+            title           = stringResource(R.string.settings_font_color_title),
             initialColor    = Color(settings.fontColor),
             onColorSelected = { c -> onUpdate { copy(fontColor = c.toArgb()) } },
             onDismiss       = { showFontColorPicker = false }
@@ -979,8 +990,9 @@ private fun sliderColors(accent: Color): androidx.compose.material3.SliderColors
 }
 
 
+@Composable
 private fun fontDisplayName(font: AppFont): String = when (font) {
-    AppFont.SYSTEM          -> "System"
+    AppFont.SYSTEM          -> stringResource(R.string.settings_font_option_system)
     AppFont.JETBRAINS_MONO  -> "JetBrains Mono"
     AppFont.SOURCE_CODE_PRO -> "Source Code Pro"
 }

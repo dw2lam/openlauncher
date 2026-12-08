@@ -1,5 +1,7 @@
 package com.openlauncher.app.ui.widget
 
+import android.text.format.DateFormat
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text
@@ -10,10 +12,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.openlauncher.app.R
 import com.openlauncher.app.data.ClockStyle
 import kotlinx.coroutines.delay
+import java.text.SimpleDateFormat
 import java.util.*
 import kotlin.math.cos
 import kotlin.math.sin
@@ -65,7 +70,7 @@ private fun DigitalClock(cal: Calendar, contentColor: Color, subColor: Color) {
             letterSpacing = 1.sp
         )
         Text(
-            text     = buildDateString(cal),
+            text     = buildDateString(cal, dateLocale()),
             color    = subColor,
             fontSize = 12.sp
         )
@@ -161,7 +166,7 @@ private fun AnalogClock(cal: Calendar, accent: Color, isDayMode: Boolean = false
 
         // Date inset — centered, above 6 o'clock position like a real watch
         Text(
-            text      = shortDateString(cal),
+            text      = shortDateString(cal, dateLocale()),
             color     = if (isDayMode) Color(0xFF999999) else MaterialTheme.colorScheme.onBackground.copy(alpha = 0.4f),
             fontSize  = 9.sp,
             letterSpacing = 1.5.sp,
@@ -172,21 +177,28 @@ private fun AnalogClock(cal: Calendar, accent: Color, isDayMode: Boolean = false
     }
 }
 
-private fun shortDateString(cal: Calendar): String {
-    val days   = arrayOf("SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT")
-    return "${days[cal.get(Calendar.DAY_OF_WEEK) - 1]} ${cal.get(Calendar.DAY_OF_MONTH)}"
+// Date strings follow the app's UI language (R.string.date_locale), not the raw
+// system locale, so languages without a translation keep the English date.
+// en-US output: "MON 5" / "Monday, January 5".
+@Composable
+private fun dateLocale(): Locale = Locale.forLanguageTag(stringResource(R.string.date_locale))
+
+private fun shortDateString(cal: Calendar, locale: Locale): String {
+    val fmt = SimpleDateFormat("EEE", locale).apply { timeZone = cal.timeZone }
+    // Some locales abbreviate with a trailing dot (pt-BR "seg.") — drop it
+    val day = fmt.format(cal.time).uppercase().removeSuffix(".")
+    return "$day ${cal.get(Calendar.DAY_OF_MONTH)}"
 }
 
-private fun buildDateString(cal: Calendar): String {
-    val days   = arrayOf("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
-    val months = arrayOf("January", "February", "March", "April", "May", "June",
-                         "July", "August", "September", "October", "November", "December")
-    return "${days[cal.get(Calendar.DAY_OF_WEEK) - 1]}, ${months[cal.get(Calendar.MONTH)]} ${cal.get(Calendar.DAY_OF_MONTH)}"
+private fun buildDateString(cal: Calendar, locale: Locale): String {
+    val pattern = DateFormat.getBestDateTimePattern(locale, "EEEEMMMMd")
+    return SimpleDateFormat(pattern, locale).apply { timeZone = cal.timeZone }.format(cal.time)
 }
 
-fun clockTimeLabel(cal: Calendar): String = when (cal.get(Calendar.HOUR_OF_DAY)) {
-    in 5..11  -> "MORNING"
-    in 12..16 -> "AFTERNOON"
-    in 17..20 -> "EVENING"
-    else      -> "NIGHT"
+@StringRes
+fun clockTimeLabelRes(cal: Calendar): Int = when (cal.get(Calendar.HOUR_OF_DAY)) {
+    in 5..11  -> R.string.clock_period_morning
+    in 12..16 -> R.string.clock_period_afternoon
+    in 17..20 -> R.string.clock_period_evening
+    else      -> R.string.clock_period_night
 }
